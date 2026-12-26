@@ -41,7 +41,7 @@ const requested = shared ? params.get('pet')?.toLowerCase() : saved?.pet;
 let name = companions.includes(requested) ? requested : companions[0];
 let variant = (shared ? params.get('variant') : saved?.variant) === 'anime' ? 'anime' : 'original';
 let mode = 'page';
-let asleep = false, paused = false, played = false, copied;
+let paused = false, copied, busyTimer;
 const openDialog = () => get('dialog[open]');
 const sampleCanvas = portrait();
 
@@ -189,7 +189,7 @@ function filterPets() {
     }
   }
   if (first) (selected ?? first).tabIndex = 0;
-  get('#matches').textContent = count + (count === 1 ? ' pet' : ' pets');
+  get('#pet-count').textContent = count + (count === 1 ? ' pet' : ' pets');
   get('#empty').hidden = count !== 0;
   roster.scrollTop = 0;
   mark(groupButtons, 'group', group);
@@ -243,18 +243,24 @@ function renderCode() {
 function fit() {
   const h = stage.clientHeight, w = stage.clientWidth;
   const mobile = w <= 670;
-  const cap = Math.min(w * .285, h * .255, 185);
-  const size = Math.round(Math.min(cap, +get('#size').value * (mobile ? 1.31 : 1.79)));
   const top = get('.gestures').getBoundingClientRect().bottom - stage.getBoundingClientRect().top;
+  // Magnify the default 80px embed for play, keeping space above for jumps
+  // and headroom at the upper end of the slider on narrow screens.
+  const requestedSize = Number(get('#size').value);
+  const cap = Math.min(w * .39, (h - top) * .68, 220);
+  const fraction = requestedSize <= 80 ? .86 * requestedSize / 80 : .86 + (requestedSize - 80) / 1000;
+  const size = Math.max(32, Math.round(cap * fraction));
   const ideal = get('main').clientHeight * (mobile ? .622 : .64);
-  const home = Math.round(Math.min(h - .67 * size, Math.max(top + size * .68, ideal)));
+  const home = Math.round(Math.min(h - .67 * size, Math.max(top + size * .84, ideal)));
   pet.setAttribute('home-y', (home / h).toFixed(4));
   pet.setAttribute('size',size);
   const hint = get('#hint');
   const radius = Math.min(34,Math.max(14,size * .21));
   const label = parseFloat(getComputedStyle(hint).fontSize);
-  hint.style.top = home + (mobile ? -size * .51 : size * .28 - radius * .25 - label * 1.8) + 'px';
-  hint.style.left = w / 2 + size * (mobile ? 1.2 : .9) + (mobile ? 0 : radius + 4) + 'px';
+  const narrow = w <= 740;
+  hint.style.top = home + (narrow ? -size * .51 : size * .28 - radius * .25 - label * 1.8) + 'px';
+  const ball = w / 2 + size * .9;
+  hint.style.left = (narrow ? Math.min(w - 58, ball + radius) : ball + radius + 4) + 'px';
   hint.hidden = !toy.checked || gentle.matches || paused || (mobile && w < 380);
   reveal();
 }
@@ -294,14 +300,11 @@ function select(initial = false) {
   drawPortrait(sampleCanvas, name);
   pet.setAttribute('pet', name);
   pet.setAttribute('variant', variant);
-  pet.home();
-  setNap(false);
-  resetHint();
+  returnHome();
   adjust();
 }
 
 function setNap(value) {
-  asleep = value;
   const nap = get('[data-act=sleep]');
   use(nap, value ? 'sun':'moon');
   nap.querySelector('span').textContent = value?'Wake':'Nap';
@@ -322,17 +325,27 @@ function sync() {
   iconButton('motion',paused,paused?'play':'pause',paused?'Resume motion':'Pause motion');
   get('#move').textContent = gentle.matches ? 'Use the buttons to play with' :
     touchscreen.matches ? 'Tap the grass to lead' : 'Move your cursor to lead';
-  get('#where').textContent = gentle.matches ? '.' : touchscreen.matches ? '. Tap again to play.' : '. Click to see a swat.';
+  get('#where').textContent = gentle.matches ? '.' : touchscreen.matches ? '. Tap your pet for a pat.' : '. Click to swat. Scroll to roll.';
+  get('#still-tip').hidden = !gentle.matches;
   fit();
 }
-function resetHint() {
-  played = false;
+function returnHome() {
+  clearTimeout(busyTimer);
+  pet.home();
   get('#hint').classList.remove('used');
 }
-function clearHint() {
-  if (played) return;
-  played = true;
-  get('#hint').classList.add('used');
+
+function paintTricks() {
+  for (const button of all('#tricks [data-act]')) {
+    const action = button.dataset.act;
+    if (!button.firstElementChild) button.prepend(portrait(200));
+    const model = createMotion();
+    model.step(.05, {
+      action, age: action === 'roll' ? .23 : .52, speed:1, size:80, side:1,
+      dx:0, dy:0, vx:0, vy:0, pressed:false, dragging:false,
+    });
+    drawPortrait(button.firstElementChild, name, model.pose);
+  }
 }
 
 function copyLabel(label) {
@@ -360,6 +373,7 @@ get('#copy-code').onclick = async () => {
 for (const button of all('[data-open]')) button.onclick = () => {
   openDialog()?.close();
   const panel = get('#'+button.dataset.open);
+  if (panel === get('#tricks')) paintTricks();
   panel.showModal();
   if (panel === get('#gallery')) {
     resetGallery();
@@ -377,11 +391,14 @@ for (const panel of all('dialog')) {
 }
 
 for (const button of all('[data-act]')) button.onclick = () => {
-  if (paused) { paused = false; sync(); }
-  if (button.dataset.act === 'sleep' && asleep) {
-    setNap(false);
-    pet.follow();
-  } else pet.play(button.dataset.act);
+  if (paused || openDialog()) {
+    openDialog()?.close();
+    paused = false;
+    sync();
+  }
+  const action = button.dataset.act;
+  if (action === 'sleep' && pet.sleeping) pet.follow();
+  else pet.play(action);
 };
 for (const button of all('[data-variant]')) button.onclick = () => {
   if (variant === button.dataset.variant) return;
@@ -395,7 +412,7 @@ for (const button of all('[data-mode]')) button.onclick = () => {
 };
 get('#prev').onclick = () => page(-1);
 get('#next').onclick = () => page(1);
-get('#home').onclick = () => { pet.home(); setNap(false); resetHint(); };
+get('#home').onclick = returnHome;
 get('#sound').onclick = () => {
   voice.checked = !voice.checked;
   adjust();
@@ -413,18 +430,23 @@ get('#reset').onclick = () => {
   variant = 'original';
   select();
 };
-stage.addEventListener('pointermove', clearHint, {passive:true});
-stage.addEventListener('pointerdown', clearHint, {passive:true});
-pet.addEventListener('moss-action', e => setNap(e.detail.action === 'sleep'));
+stage.addEventListener('pointerdown', () => get('#hint').classList.add('used'), {passive:true});
+pet.addEventListener('moss-sleep', e => setNap(e.detail.sleeping));
+pet.addEventListener('moss-action', e => {
+  clearTimeout(busyTimer);
+  // The embed can wait indefinitely. Demonstrate a short wait in the playground.
+  if (e.detail.action === 'busy') busyTimer = setTimeout(() => pet.follow(), 2000);
+});
 pet.addEventListener('moss-yarn', e => {
-  clearHint();
-  if (['grab','throw'].includes(e.detail.event)) setNap(false);
+  if (['grab','throw'].includes(e.detail.event)) clearTimeout(busyTimer);
+  get('#hint').classList.add('used');
 });
 pet.addEventListener('moss-error', () => {
   get('#notice').textContent = 'Couldn’t load this pet. Try another one.';
 });
 pet.addEventListener('moss-ready', () => get('#notice').textContent = '');
 makePicker();
+setNap(false);
 select(true);
 sync();
 new ResizeObserver(fit).observe(stage);

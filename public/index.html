@@ -24,6 +24,8 @@
   <symbol id="i-heart" viewBox="0 0 24 24"><path fill="#ff8c9a" d="M12 21S2 15 2 8.6C2 2 9 1.2 12 6c3-4.8 10-4 10 2.6C22 15 12 21 12 21Z"/></symbol>
   <symbol id="i-hand" viewBox="0 0 24 24"><path fill="#ffd16b" d="m4.2 13.8-1.5-2.6c-1.4-2.6 1.6-4.3 3.2-2L9 13.5 5.1 5.3c-1-2.2 1.7-3.6 2.9-1.5l3.2 6.1-1.8-5c-.8-2.5 2.2-3.3 3-1.2l2.4 5.2L14 6.8c-.9-2.1 1.8-3 2.7-1.2l3.3 7a6.7 6.7 0 0 1-3.4 8.8c-4.8 2.1-8.7-.6-12.4-7.6Z"/><path d="M13.2 14.4c-.2-2 1.6-3.6 3.1-3.7M2 16l2 3m15-17 2 3"/></symbol>
   <symbol id="i-music" viewBox="0 0 24 24"><path d="M8 18V6l13-3v12M8 10l13-3"/><ellipse fill="#ae91f9" cx="5" cy="18" rx="3.5" ry="3"/><ellipse fill="#ae91f9" cx="17.7" cy="15" rx="3.5" ry="3"/></symbol>
+  <symbol id="i-jump" viewBox="0 0 24 24"><path fill="#88dcbd" d="m2 12 10-10 10 10h-6v6H8v-6Z"/><path d="M8 22h8M3 15v2m18-2v2"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path fill="#ffd16b" d="M10 3q1.2 9 9 9-7.8 1.1-9 10-1.4-8.9-9-10 7.6 0 9-9Z"/><path d="M19 2v6m-3-3h6m-2 12v4m-2-2h4"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M10 2a10 10 0 1 0 12 12 9 9 0 0 1-12-12Z" fill="#ffe184"/><path d="M17 3v5m-2.5-2.5h5"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="#fc3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></symbol>
   <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zm13 1 5 5m0-5-5 5"/></symbol>
@@ -52,21 +54,23 @@
   </header>
 
   <div id="field">
-    <moss-pet pet="midnight" variant="original" size="142" yarn home-y=".65" mode="local"></moss-pet>
+    <moss-pet pet="midnight" variant="original" size="194" yarn home-y=".72" mode="local"></moss-pet>
     <span id="hint" aria-hidden="true">
       <svg viewBox="0 0 72 42"><path d="M67 5Q50 39 6 29m0 0 12-9M6 29l9 10"/></svg>Toss me!
     </span>
+    <section class="intro" aria-labelledby="title">
+      <h1 id="title">A pet for your cursor<span class="cursor" aria-hidden="true"><svg aria-hidden="true"><use href="#i-pointer"/></svg><i></i></span></h1>
+      <p><span id="move">Move your cursor to lead</span> <b id="who" aria-live="polite">Midnight</b><span id="where">. Click to see a swat.</span></p>
+      <div class="gestures" role="group" aria-label="Play together">
+        <button class="pill" data-act="pat"><svg aria-hidden="true"><use href="#i-heart"/></svg><span>Pat</span></button>
+        <button class="pill" data-act="wave"><svg aria-hidden="true"><use href="#i-hand"/></svg><span>Wave</span></button>
+        <button class="pill" data-act="jump"><svg aria-hidden="true"><use href="#i-jump"/></svg><span>Jump</span></button>
+        <button class="pill" data-act="dance"><svg aria-hidden="true"><use href="#i-music"/></svg><span>Dance</span></button>
+        <button class="pill" data-act="sleep"><svg aria-hidden="true"><use href="#i-moon"/></svg><span>Nap</span></button>
+        <button class="pill" data-open="tricks" title="More tricks and gestures"><svg aria-hidden="true"><use href="#i-spark"/></svg><span>Tricks</span></button>
+      </div>
+    </section>
   </div>
-  <section class="intro" aria-labelledby="title">
-    <h1 id="title">A pet for your cursor<span class="cursor" aria-hidden="true"><svg aria-hidden="true"><use href="#i-pointer"/></svg><i></i></span></h1>
-    <p><span id="move">Move your cursor to lead</span> <b id="who" aria-live="polite">Midnight</b><span id="where">. Click to see a swat.</span></p>
-    <div class="gestures" role="group" aria-label="Play together">
-      <button class="pill" data-act="pat"><svg aria-hidden="true"><use href="#i-heart"/></svg><span>Pat</span></button>
-      <button class="pill" data-act="wave"><svg aria-hidden="true"><use href="#i-hand"/></svg><span>Wave</span></button>
-      <button class="pill" data-act="dance"><svg aria-hidden="true"><use href="#i-music"/></svg><span>Dance</span></button>
-      <button class="pill" data-act="sleep"><svg aria-hidden="true"><use href="#i-moon"/></svg><span>Nap</span></button>
-    </div>
-  </section>
   <p id="notice" role="status"></p>
   <footer>
     <div class="utilities">
@@ -85,6 +89,27 @@
   <noscript>Enable JavaScript to play with Moss.</noscript>
 </main>
 
+<dialog id="tricks" aria-labelledby="learn">
+  <button class="close round" aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+  <h2 id="learn">More tricks</h2>
+  <div class="trick-list" role="group" aria-label="Play a trick">
+    <button data-act="roll">Roll</button>
+    <button data-act="speak">Speak</button>
+    <button data-act="dizzy">Dizzy</button>
+    <button data-act="busy">Busy</button>
+  </div>
+  <h3>How to play</h3>
+  <ul>
+    <li>Tap your pet for a pat or the grass for a swat.</li>
+    <li>Tap the yarn to toss it or drag and release.</li>
+    <li>Drag your mouse to reach with both paws. Scroll to roll.</li>
+    <li>Wiggle over your pet to make it dizzy.</li>
+    <li>Browse pets with the arrow keys. Press Enter to choose, or Space on the ball to toss it.</li>
+  </ul>
+  <p id="still-tip" hidden>Reduced motion is on. Use the buttons to try still poses.</p>
+  <button class="pill primary done">Back to play</button>
+</dialog>
+
 <dialog id="gallery" aria-labelledby="pick">
   <button class="close round" aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
   <div class="gallery-head">
@@ -98,7 +123,7 @@
     <button data-group="birds">Birds</button>
     <button data-group="wild">Wild</button>
     <button data-group="small">Small</button>
-    <span id="matches" role="status"></span>
+    <span id="pet-count" role="status"></span>
   </div>
   <div id="roster" class="pets" role="group" aria-label="Choose a companion"></div>
   <p id="empty" hidden>No pets found. <button id="clear-search">Show all pets</button></p>
