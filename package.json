@@ -11,8 +11,9 @@
     "node": ">=22"
   },
   "dependencies": {
-    "@aryan-astra/moss-pet": "https://codeload.github.com/aryan-astra/moss-npm-package/tar.gz/e0c70a870c852330d907bead68402557c93c90de",
+    "@aryan-astra/moss-pet": "https://codeload.github.com/aryan-astra/moss-npm-package/tar.gz/9af5e07feb0c1656e8f7c6bf3660b30407cf3de7",
     "moss-pet-v1": "https://codeload.github.com/aryan-astra/moss-npm-package/tar.gz/8320d5d2ce9ec7b9ab74de033dafda6ddc93abed",
-    "moss-pet-v2": "https://codeload.github.com/aryan-astra/moss-npm-package/tar.gz/710327c0e6244a2e3f0ad3d035943b70bad4613f"
+    "moss-pet-v2": "https://codeload.github.com/aryan-astra/moss-npm-package/tar.gz/710327c0e6244a2e3f0ad3d035943b70bad4613f",
+    "moss-pet-v3": "https://codeload.github.com/aryan-astra/moss-npm-package/tar.gz/e0c70a870c852330d907bead68402557c93c90de"
   }
 }

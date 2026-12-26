@@ -29,10 +29,11 @@ test('all picker entries use the same live artists as the embed', async () => {
   assert.doesNotMatch(read(prefix + '/moss-pet.js'), /\.webp|new Image\(/);
 });
 
-test('all three hosted versions include their runtime files and CORS headers', () => {
+test('all four hosted versions include their runtime files and CORS headers', () => {
   const headers = read('_headers').replaceAll('\r','');
   for (const [version, pkg, dirs] of [
     [prefix, component, ['art','sounds']],
+    ['v0.3.0', dirname(fileURLToPath(import.meta.resolve('moss-pet-v3'))), ['art','sounds']],
     ['v0.2.0', dirname(fileURLToPath(import.meta.resolve('moss-pet-v2'))), ['assets','art','sounds']],
     ['v0.1.0', dirname(fileURLToPath(import.meta.resolve('moss-pet-v1'))), ['assets']],
   ]) {

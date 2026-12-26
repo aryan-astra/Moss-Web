@@ -13,6 +13,7 @@ cpSync(source, dist, {recursive:true});
 for (const [dependency, parts] of [
   ['moss-pet-v1', ['assets']],
   ['moss-pet-v2', ['assets','art','sounds']],
+  ['moss-pet-v3', ['art','sounds']],
   ['@aryan-astra/moss-pet', ['art','sounds']],
 ]) {
   const component = dirname(fileURLToPath(import.meta.resolve(dependency)));
