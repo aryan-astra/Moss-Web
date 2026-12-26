@@ -1,3 +1,7 @@
+/v0.5.0/*
+  Access-Control-Allow-Origin: *
+  Cross-Origin-Resource-Policy: cross-origin
+  Cache-Control: public, max-age=86400
 /v0.4.0/*
   Access-Control-Allow-Origin: *
   Cross-Origin-Resource-Policy: cross-origin
