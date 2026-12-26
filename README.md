@@ -1,16 +1,27 @@
 # Moss Web
 
-[Play with Moss](https://getmoss.pages.dev/) · [Component](https://github.com/aryan-astra/moss-npm-package) · [Moss for Windows](https://github.com/aryan-astra/Moss)
+[Play with Moss](https://getmoss.pages.dev/) · [npm](https://www.npmjs.com/package/getmoss) · [Windows and Android](https://github.com/aryan-astra/Moss/releases/latest) · [★ Star Moss](https://github.com/aryan-astra/Moss) · [Donate](https://buymeacoffee.com/ryanlovescaffeine)
 
-Choose from 18 companions. Move the pointer to lead, click the grass to swat, drag to reach with both paws or tap the pet to give it a pat. Try [Snorlax](https://getmoss.pages.dev/?pet=snorlax) or [Anime Inky](https://getmoss.pages.dev/?pet=inky&variant=anime). The address bar follows your selection so you can share a favorite. Open **Customize** to change its style, size, speed, hue, ball and sounds. **Add to site** copies a hosted snippet for a whole page or one section.
+Choose from 40 companions. Move the pointer to lead, click the grass to swat, drag to reach with both paws or tap the pet to give it a pat. Try [Midnight](https://getmoss.pages.dev/?pet=midnight) or [Anime Inky](https://getmoss.pages.dev/?pet=inky&variant=anime). Use **Customize** to change colors, eye and ear sizes, movement, yarn and sound. Share the resulting URL. [Movement Studio](https://getmoss.pages.dev/#motion) lets you turn your pet and scrub through each action.
 
 ![Ducky in the summer meadow](public/meadow.png)
 
-The playground runs the same `<moss-pet>` element it shares. All 18 pets are drawn live on canvas, from the picker thumbnails to the full-size meadow. Both styles are available for every pet. The site starts with muted audio and respects reduced motion.
+The playground runs the same `<moss-pet>` element it shares. Both styles are drawn live on canvas, from picker thumbnails to the full-size meadow. The site starts with muted audio and respects reduced motion.
+
+## Add Moss to a site
+
+Run `npm install getmoss` and add `import 'getmoss';` in your browser entry point. For plain HTML you can paste both lines below. The **Add to site** dialog copies the options you picked.
+
+```html
+<script type="module" src="https://getmoss.pages.dev/v0.5.0/moss-pet.js"></script>
+<moss-pet pet="midnight" eye-color="#ffce70" ear-size="1.08" yarn></moss-pet>
+```
+
+See the [component reference](https://github.com/aryan-astra/moss-npm-package#readme) for attributes, methods, events, TypeScript and audio paths.
 
 ## Local development
 
-Use Node.js 22 or newer. The lockfile pins four public GitHub tarballs so sites with an older embed keep working. With npm 12, allow these direct dependencies for this command. With earlier npm versions omit `--allow-remote=root`.
+Use Node.js 22 or newer. The lockfile pins the current npm package and four public GitHub tarballs so sites with older embeds keep working. With npm 12, allow these direct dependencies for this command. With earlier npm versions omit `--allow-remote=root`.
 
 ```sh
 npm ci --allow-remote=root --ignore-scripts
@@ -23,6 +34,6 @@ Open [localhost](http://127.0.0.1:8080). Rebuild after editing `public/`. The em
 
 ## Cloudflare Pages
 
-Upload `dist/` to the `getmoss` project. The original `moss-web` project also serves the site and previously copied v0.1.0, v0.2.0 and v0.3.0 embeds. Keep `_headers` and all versioned directories intact. When shipping a new embed, pin its package revision, update the hosted import, refresh the lockfile and test an embed from another origin.
+Upload `dist/` to both `getmoss` and `moss-web`. Keep `_headers` and all versioned directories intact. The build packs a [direct install archive](https://getmoss.pages.dev/v0.5.0/getmoss-0.5.0.tgz) from the same dependency. When shipping a new embed, keep the previous dependency under a versioned alias, update the hosted import, refresh the lockfile and test an embed from another origin.
 
 The site self-hosts Fredoka, DM Sans and Caveat (Fontsource Variable 6.0.0). Their SIL Open Font Licenses are in `public/fonts/`. The Moss code and art use the [MIT license](LICENSE).
