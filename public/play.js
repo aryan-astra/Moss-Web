@@ -1,4 +1,4 @@
-import {petNames, petLabels, petGroups as groups} from '/v0.5.0/moss-pet.js';
+import {petNames, petLabels, petGroups as groups, normalizeLook} from '/v0.5.0/moss-pet.js';
 import {createPainter} from '/v0.5.0/art/paint.js';
 import {createMotion} from '/v0.5.0/art/motion.js';
 import {createStudio} from './motion.js';
@@ -13,7 +13,8 @@ const featured = ['midnight','ducky','snorlax','pip','tiger','moss','axolotl','p
 const companions = [...new Set([...featured.filter(id => petNames.includes(id)), ...petNames])];
 const gentle = matchMedia('(prefers-reduced-motion: reduce)');
 const touchscreen = matchMedia('(pointer: coarse)');
-const settings = all('.settings input[type=range]');
+const settings = ['size','speed','hue'].map(id => get('#'+id));
+const details = all('[data-look]');
 const toy = get('#toy');
 const voice = get('#voice');
 const mark = (items, key, value) => items.forEach(b =>
@@ -22,26 +23,61 @@ const use = (el, name) => el.querySelector('use').setAttribute('href', '#i-' + n
 const storageKey = 'moss.playground';
 let saved;
 try { saved = JSON.parse(localStorage.getItem(storageKey)); } catch { /* Storage is optional. */ }
+// A pet-only link uses the natural palette and Original art, even if a
+// different look is saved. A shared link can never turn on audio.
+const params = new URL(location.href).searchParams;
+const shared = params.has('pet') || params.has('variant') || params.has('look');
+let preset;
+if (shared) {
+  try { preset = JSON.parse(params.get('look')); } catch { /* Use defaults for an incomplete link. */ }
+} else preset = saved;
+let look = normalizeLook(shared ? preset : saved?.look);
+let appearance;
 for (const input of settings) {
-  const value = saved?.[input.id];
+  const value = preset?.[input.id];
   if (Number.isFinite(value) && value >= +input.min && value <= +input.max) input.value = value;
 }
-if (typeof saved?.yarn === 'boolean') toy.checked = saved.yarn;
-// A shared link describes the whole look. A pet-only link always uses Original.
-const params = new URL(location.href).searchParams;
-const shared = params.has('pet') || params.has('variant');
+if (typeof preset?.yarn === 'boolean') toy.checked = preset.yarn;
 const requested = shared ? params.get('pet')?.toLowerCase() : saved?.pet;
 let name = companions.includes(requested) ? requested : companions[0];
 let variant = (shared ? params.get('variant') : saved?.variant) === 'anime' ? 'anime' : 'original';
 let mode = 'page';
-let paused = false, copied, busyTimer;
+let paused = false, busyTimer;
 const openDialog = () => get('dialog[open]');
 const sampleCanvas = portrait();
 
-function remember() {
-  const choices = {pet: name, variant, yarn: toy.checked};
-  for (const input of settings) choices[input.id] = +input.value;
-  try { localStorage.setItem(storageKey, JSON.stringify(choices)); } catch { /* Private browsing. */ }
+function customLook() {
+  return Object.fromEntries(Object.entries(look).filter(([,value]) => value != null && value !== 1));
+}
+function shareURL(url, initial = false) {
+  const data = customLook();
+  for (const input of settings) {
+    if (input.value !== input.defaultValue) data[input.id] = +input.value;
+  }
+  if (!toy.checked) data.yarn = false;
+  const customized = Object.keys(data).length > 0;
+  if (!initial || shared || customized || name !== companions[0] || variant !== 'original') {
+    url.searchParams.set('pet', name);
+    if (variant === 'anime' || params.has('variant')) url.searchParams.set('variant', variant);
+    else url.searchParams.delete('variant');
+    if (customized) url.searchParams.set('look', JSON.stringify(data));
+    else url.searchParams.delete('look');
+  }
+  return url;
+}
+function saveSelection(initial = false) {
+  const url = shareURL(new URL(location.href), initial);
+  if (url.href !== location.href) history.replaceState(history.state, '', url);
+  if (!initial) {
+    const choices = {pet:name, variant, look, yarn:toy.checked};
+    for (const input of settings) choices[input.id] = +input.value;
+    try { localStorage.setItem(storageKey, JSON.stringify(choices)); } catch { /* Private browsing. */ }
+  }
+  appearance = JSON.stringify([variant, look, get('#hue').value]);
+  for (const button of strip.children) {
+    if (button.firstElementChild) fillPortrait(button);
+  }
+  get('#look-link').hidden = true;
 }
 
 function portrait(size = 272) {
@@ -56,7 +92,9 @@ const studio = portrait();
 const paint = createPainter(studio);
 const still = createMotion().pose;
 function drawPortrait(target, id, pose = still) {
-  paint(id, pose, variant);
+  paint(id, {...pose, look}, variant);
+  const hue = Number(get('#hue').value);
+  target.style.filter = hue ? 'hue-rotate(' + hue + 'deg)' : '';
   const context = target.getContext('2d');
   context.clearRect(0, 0, target.width, target.height);
   context.drawImage(studio, 0, 0, target.width, target.height);
@@ -66,9 +104,9 @@ function fillPortrait(button) {
   if (!button.firstElementChild) {
     button.prepend(portrait(button.parentNode === strip ? 160 : 256));
   }
-  if (button.dataset.style !== variant) {
+  if (button.dataset.style !== appearance) {
     drawPortrait(button.firstElementChild, button.dataset.pet);
-    button.dataset.style = variant;
+    button.dataset.style = appearance;
   }
 }
 
@@ -98,7 +136,7 @@ function animatePortrait(canvas) {
     const age = model.pose.time;
     const wave = canvas !== sampleCanvas && age < 1.45;
     model.step(dt, {
-      age, speed, size:80, side:1, dx:50, dy:0, vx:165 * speed, vy:0,
+      age, speed, size:80, side:1, dx:38, dy:27, vx:98 * speed, vy:79 * speed,
       action:wave ? 'wave' : null, pressed:false, dragging:false,
     });
     drawPortrait(canvas, id, model.pose);
@@ -223,14 +261,15 @@ function page(by) {
 
 function renderCode() {
   const flags = [mode === 'local' && 'mode="local"', toy.checked && 'yarn', voice.checked && 'sound'].filter(Boolean);
-  const options = settings.map(e => e.id + '="' + e.value + '"').concat(flags).join(' ');
+  const values = customLook();
+  const custom = details.filter(e => Object.hasOwn(values, e.dataset.look));
+  const options = [...settings,...custom].map(e => e.id + '="' + e.value + '"').concat(flags).join(' ');
   const tag = '<moss-pet pet="' + name + '" variant="' + variant + '" ' + options + '></moss-pet>';
   const html = mode === 'page' ? tag : '<div style="position:relative; height:360px">\n  ' + tag + '\n</div>';
   get('#snippet').textContent = '<script type="module" src="https://getmoss.pages.dev/v0.5.0/moss-pet.js"></script>\n' + html;
   get('#help').textContent = mode === 'page' ?
     'Follows the pointer across the page. Links and buttons stay clickable.' :
     'Stays inside a 360 px section. Change its height to fit your layout.';
-  copyLabel('Copy code');
 }
 
 function fit() {
@@ -267,32 +306,41 @@ function adjust() {
   pet.toggleAttribute('yarn',toy.checked);
   pet.toggleAttribute('sound',voice.checked);
   const sample = get('.portrait');
-  sample.style.filter = 'hue-rotate(' + hue + 'deg)';
   sample.style.transform = 'scale(' + Math.min(1.18, .52 + size / 190) + ')';
+  if (preview !== sampleCanvas) drawPortrait(sampleCanvas, name);
   iconButton('sound',voice.checked,voice.checked?'volume':'mute',voice.checked?'Turn sound off':'Turn sound on');
   fit();
   renderCode();
 }
 
-function select(initial = false) {
-  const url = new URL(location.href);
-  if (!initial || shared || name !== companions[0] || variant !== 'original') {
-    url.searchParams.set('pet', name);
-    if (variant === 'anime' || params.has('variant')) url.searchParams.set('variant', variant);
-    else url.searchParams.delete('variant');
+function applyLook() {
+  pet.look = look;
+  for (const input of details) {
+    const value = look[input.dataset.look];
+    input.value = value ?? input.defaultValue;
+    if (input.type === 'color') {
+      input.parentElement.style.setProperty('--swatch', value ?? '');
+      input.nextElementSibling.textContent = value ?? 'Natural';
+      input.setAttribute('aria-description', value ?? 'Natural color');
+    } else {
+      const label = Math.round(value * 100) + '%';
+      get('output[for='+input.id+']').value = label;
+      input.setAttribute('aria-valuetext', label);
+    }
   }
-  if (url.href !== location.href) history.replaceState(history.state, '', url);
-  if (!initial) remember();
+  get('#clear-colors').disabled = !look.coatColor && !look.eyeColor && !look.earColor;
+}
+function select(initial = false) {
+  saveSelection(initial);
   mark(all('[data-pet]'), 'pet', name);
   for (const button of strip.children) {
     button.tabIndex = button.dataset.pet === name ? 0 : -1;
-    if (button.firstElementChild) fillPortrait(button);
   }
   mark(all('[data-variant]'), 'variant', variant);
   for (const el of all('#who,.chosen')) el.textContent = petLabels[name];
-  drawPortrait(sampleCanvas, name);
   pet.setAttribute('pet', name);
   pet.setAttribute('variant', variant);
+  applyLook();
   returnHome();
   adjust();
 }
@@ -341,27 +389,36 @@ function paintTricks() {
   }
 }
 
-function copyLabel(label) {
-  const button = get('#copy-code');
-  button.querySelector('span').textContent = label;
-  use(button, label === 'Copied!' ? 'check' : 'copy');
+function copyButton(selector, target) {
+  const button = get(selector);
+  const label = button.querySelector('span');
+  const original = label.textContent;
+  let timer;
+  button.onclick = async () => {
+    if (target.id === 'look-link') target.value = shareURL(new URL(location.pathname, location.origin)).href;
+    try {
+      await navigator.clipboard.writeText(target.value ?? target.textContent);
+      label.textContent = 'Copied!';
+      use(button, 'check');
+    } catch {
+      if (target instanceof HTMLInputElement) {
+        target.hidden = false;
+        target.select();
+      } else {
+        const range = document.createRange();
+        range.selectNodeContents(target);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+      }
+      label.textContent = 'Select & copy';
+    }
+    clearTimeout(timer);
+    timer = setTimeout(() => { label.textContent = original; use(button,'copy'); }, 2400);
+  };
 }
-get('#copy-code').onclick = async () => {
-  const snippet = get('#snippet');
-  try {
-    await navigator.clipboard.writeText(snippet.textContent);
-    copyLabel('Copied!');
-  } catch {
-    const range = document.createRange();
-    range.selectNodeContents(snippet);
-    const selection = window.getSelection();
-    selection.removeAllRanges();
-    selection.addRange(range);
-    copyLabel('Select & copy');
-  }
-  clearTimeout(copied);
-  copied = setTimeout(() => copyLabel('Copy code'), 2400);
-};
+copyButton('#copy-code', get('#snippet'));
+copyButton('#share-look', get('#look-link'));
 
 const viewer = get('#motion');
 let showStudio;
@@ -377,7 +434,7 @@ function openPanel(id) {
       variant = style;
       select();
     });
-    showStudio(name, variant, get('#hue').value, paused);
+    showStudio(name, variant, get('#hue').value, paused, look);
     if (!location.hash) history.replaceState(history.state, '', '#motion');
   }
   if (panel === get('#gallery')) {
@@ -432,12 +489,25 @@ get('#sound').onclick = () => {
   if (voice.checked && !paused) pet.play('wave');
 };
 get('#pause-play').onclick = () => { paused = !paused; sync(); };
-for (const input of all('.settings input')) {
-  input.oninput = adjust;
-  if (input !== voice) input.onchange = remember;
+for (const input of all('.editor input')) {
+  input.oninput = () => {
+    if (input.dataset.look) {
+      look = normalizeLook({...look, [input.dataset.look]:input.value});
+      applyLook();
+    }
+    adjust();
+  };
+  if (input !== voice) input.onchange = () => saveSelection();
 }
+get('#clear-colors').onclick = () => {
+  look = normalizeLook({eyeSize:look.eyeSize, earSize:look.earSize});
+  applyLook();
+  adjust();
+  saveSelection();
+};
 get('#reset').onclick = () => {
   settings.forEach(s => s.value = s.defaultValue);
+  look = normalizeLook();
   toy.checked = true;
   voice.checked = false;
   variant = 'original';

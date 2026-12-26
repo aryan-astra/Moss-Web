@@ -130,7 +130,7 @@ export function createStudio(panel, gentle, select) {
   for (const id of sorted) pet.add(new Option(petLabels[id], id));
   for (const [id,label] of clips) motion.add(new Option(label,id));
   let clip = clips[0], time = 0, rate = 1, playing = false;
-  let renderGuides, frame, last, drag;
+  let renderGuides, frame, last, drag, look;
 
   function render() {
     if (!panel.open) return;
@@ -142,6 +142,7 @@ export function createStudio(panel, gentle, select) {
     const ratio = Math.min(2, devicePixelRatio, 960 / side);
     const width = Math.round(side * ratio);
     const p = sample(clip, time, heading.value * tau / 360);
+    p.look = look;
     const rise = p.jump * .4 * 69 / 1.65;
     const height = Math.ceil(width * (rise ? 1.2 : 1));
     if (canvas.width !== width || canvas.height !== height) {
@@ -236,9 +237,10 @@ export function createStudio(panel, gentle, select) {
     playback(false);
     canvas.width = guides.width = 0;
   });
-  return (name, style, hue, paused) => {
+  return (name, style, hue, paused, appearance) => {
     pet.value = name;
     variant.value = style;
+    look = appearance;
     canvas.style.filter = 'hue-rotate(' + hue + 'deg)';
     playback(!paused && !gentle.matches);
     changeClip();
