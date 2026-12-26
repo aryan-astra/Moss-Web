@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#89cfff">
   <title>Moss — A pet for your cursor</title>
-  <meta name="description" content="Play with Midnight the black cat and 17 more animated pets. Pick a companion and copy the HTML to add one to your website.">
+  <meta name="description" content="Play with Midnight the black cat and 39 more animated pets. Pick a companion and copy the HTML to add one to your website.">
   <link rel="canonical" href="https://getmoss.pages.dev/">
   <meta property="og:title" content="Moss — A pet for your cursor">
-  <meta property="og:description" content="Meet 18 little friends. Give one a pat, toss the yarn and take a pet home to your website.">
+  <meta property="og:description" content="Meet 40 little friends. Give one a pat, toss the yarn and take a pet home to your website.">
   <meta property="og:image" content="https://getmoss.pages.dev/meadow.png">
   <link rel="icon" href="/logo.png">
   <link rel="preload" href="/summer.webp" as="image">
@@ -33,6 +33,7 @@
   <symbol id="i-prev" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
   <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
   <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></symbol>
   <symbol id="i-tune" viewBox="0 0 24 24"><path d="M3 7h4m6 0h8M3 17h8m6 0h4"/><circle cx="10" cy="7" r="3"/><circle cx="14" cy="17" r="3"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M4 16a2 2 0 0 1-1-2V6a3 3 0 0 1 3-3h8q2 0 2 1"/></symbol>
@@ -76,17 +77,31 @@
     <section class="dock" aria-label="Choose a pet">
       <button id="prev" title="Previous pets" aria-label="Previous pets" class="round"><svg aria-hidden="true"><use href="#i-prev"/></svg></button>
       <div id="pets" class="pets"></div>
-      <button id="next" title="More pets" aria-label="More pets" class="round"><svg aria-hidden="true"><use href="#i-next"/></svg></button>
-      <button id="all" title="All 18 pets" aria-label="All 18 pets" data-open="gallery" class="round"><svg aria-hidden="true"><use href="#i-grid"/></svg></button>
+      <button id="next" title="Next pets" aria-label="Next pets" class="round"><svg aria-hidden="true"><use href="#i-next"/></svg></button>
     </section>
+    <button id="all" data-open="gallery" class="pill"><svg aria-hidden="true"><use href="#i-grid"/></svg>More pets</button>
     <button class="pill customize" data-open="settings" aria-label="Customize"><svg aria-hidden="true"><use href="#i-tune"/></svg><span>Customize</span></button>
   </footer>
   <noscript>Enable JavaScript to play with Moss.</noscript>
 </main>
 
 <dialog id="gallery" aria-labelledby="pick">
-  <button class="close round" aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button><h2 id="pick">Choose a companion</h2>
-  <div id="roster" class="pets"></div>
+  <button class="close round" aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+  <div class="gallery-head">
+    <h2 id="pick">More pets</h2>
+    <label class="search"><svg aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="search" autocomplete="off" placeholder="Find a pet" aria-label="Find a pet"></label>
+  </div>
+  <div class="groups" role="group" aria-label="Pet groups">
+    <button data-group="all" aria-pressed="true">All</button>
+    <button data-group="cats">Cats</button>
+    <button data-group="dogs">Dogs</button>
+    <button data-group="birds">Birds</button>
+    <button data-group="wild">Wild</button>
+    <button data-group="small">Small</button>
+    <span id="matches" role="status"></span>
+  </div>
+  <div id="roster" class="pets" role="group" aria-label="Choose a companion"></div>
+  <p id="empty" hidden>No pets found. <button id="clear-search">Show all pets</button></p>
 </dialog>
 
 <dialog id="settings" aria-labelledby="edit">

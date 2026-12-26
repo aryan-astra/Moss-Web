@@ -1,6 +1,7 @@
 import '/v0.4.0/moss-pet.js';
 import {createPainter} from '/v0.4.0/art/paint.js';
 import {createMotion} from '/v0.4.0/art/motion.js';
+import {petNames, petLabels} from '/v0.4.0/art/companions.js';
 
 const get = selector => document.querySelector(selector);
 const all = selector => Array.from(document.querySelectorAll(selector));
@@ -8,8 +9,15 @@ const pet = get('moss-pet');
 const stage = get('#field');
 const strip = get('#pets');
 const roster = get('#roster');
-const companions = ['Midnight','Ducky','Snorlax','Moss','Clover','Inky','Ayush','Pip',
-  'Puck','Waffle','Maple','Ember','Boba','Soot','Skipper','Lark','Pipkin','Bramble'];
+const featured = ['midnight','ducky','snorlax','pip','tiger','moss','axolotl','puck'];
+const companions = [...new Set([...featured.filter(id => petNames.includes(id)), ...petNames])];
+const groups = {
+  cats: ['midnight','snorlax','soot','persian','sphynx','bengal','ragdoll','munchkin','shorthair','bobtail','fold'],
+  dogs: ['pip','spitz','collie','terrier','pug','dachshund','retriever'],
+  birds: ['ducky','ayush','puck','waffle','skipper','lark'],
+  wild: ['tiger','lion','wolf','capybara','maple','ember','boba'],
+  small: ['moss','clover','inky','pipkin','bramble','hermit','frog','axolotl','hamster'],
+};
 const gentle = matchMedia('(prefers-reduced-motion: reduce)');
 const touchscreen = matchMedia('(pointer: coarse)');
 const settings = all('.settings input[type=range]');
@@ -30,7 +38,7 @@ if (typeof saved?.yarn === 'boolean') toy.checked = saved.yarn;
 const params = new URL(location.href).searchParams;
 const shared = params.has('pet') || params.has('variant');
 const requested = shared ? params.get('pet')?.toLowerCase() : saved?.pet;
-let name = companions.find(n => n.toLowerCase() === requested) || companions[0];
+let name = companions.includes(requested) ? requested : companions[0];
 let variant = (shared ? params.get('variant') : saved?.variant) === 'anime' ? 'anime' : 'original';
 let mode = 'page';
 let asleep = false, paused = false, played = false, copied;
@@ -38,55 +46,171 @@ const openDialog = () => get('dialog[open]');
 const sampleCanvas = portrait();
 
 function remember() {
-  const choices = {pet: name.toLowerCase(), variant, yarn: toy.checked};
+  const choices = {pet: name, variant, yarn: toy.checked};
   for (const input of settings) choices[input.id] = +input.value;
   try { localStorage.setItem(storageKey, JSON.stringify(choices)); } catch { /* Private browsing. */ }
 }
 
-function portrait() {
+function portrait(size = 272) {
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
-  canvas.width = canvas.height = 272;
+  canvas.width = canvas.height = size;
   return canvas;
 }
 
-function copyPortrait(source, target) {
+// Share one painter and only allocate canvases for visible portraits.
+const studio = portrait();
+const paint = createPainter(studio);
+const still = createMotion().pose;
+function drawPortrait(target, id, pose = still) {
+  paint(id, pose, variant);
   const context = target.getContext('2d');
   context.clearRect(0, 0, target.width, target.height);
-  context.drawImage(source, 0, 0);
+  context.drawImage(studio, 0, 0, target.width, target.height);
+}
+
+function fillPortrait(button) {
+  if (!button.firstElementChild) {
+    button.prepend(portrait(button.parentNode === strip ? 160 : 256));
+  }
+  if (button.dataset.style !== variant) {
+    drawPortrait(button.firstElementChild, button.dataset.pet);
+    button.dataset.style = variant;
+  }
+}
+
+// Only the hovered or focused pet moves. The settings sample walks continuously
+// so changing the speed slider gives feedback while the meadow is paused.
+let preview, frame;
+function stopPreview() {
+  if (!preview) return;
+  cancelAnimationFrame(frame);
+  drawPortrait(preview, preview.parentElement.dataset.pet ?? name);
+  preview = null;
+}
+
+function animatePortrait(canvas) {
+  if (paused || gentle.matches || document.hidden || preview === canvas) return;
+  stopPreview();
+  preview = canvas;
+  const model = createMotion();
+  const id = canvas.parentElement.dataset.pet ?? name;
+  let last = performance.now();
+  function step(now) {
+    frame = requestAnimationFrame(step);
+    if (now - last < 1000 / 30) return;
+    const dt = Math.min(.05, (now - last) / 1000);
+    last = now;
+    const speed = Number(get('#speed').value);
+    const age = model.pose.time;
+    const wave = canvas !== sampleCanvas && age < 1.45;
+    model.step(dt, {
+      age, speed, size:80, side:1, dx:50, dy:0, vx:165 * speed, vy:0,
+      action:wave ? 'wave' : null, pressed:false, dragging:false,
+    });
+    drawPortrait(canvas, id, model.pose);
+  }
+  frame = requestAnimationFrame(step);
 }
 
 function makePicker() {
   get('.portrait').append(sampleCanvas);
+  const visible = new IntersectionObserver(entries => {
+    for (const {isIntersecting, target} of entries) {
+      if (isIntersecting) fillPortrait(target);
+      else if (preview?.parentElement === target) stopPreview();
+    }
+  });
   for (const area of [strip, roster]) {
-    area.replaceChildren(...companions.map(title => {
+    area.replaceChildren(...companions.map(id => {
+      const title = petLabels[id];
       const button = document.createElement('button');
       button.setAttribute('aria-label', title);
-      button.dataset.name = title;
+      button.dataset.pet = id;
       button.title = title;
-      button.append(portrait());
       if (area === roster) button.append(title);
+      const start = () => {
+        fillPortrait(button);
+        animatePortrait(button.firstElementChild);
+      };
+      button.onpointerenter = e => { if (e.pointerType !== 'touch') start(); };
+      button.onfocus = () => { if (button.matches(':focus-visible')) start(); };
+      button.onpointerleave = button.onblur = () => {
+        if (preview?.parentElement === button) stopPreview();
+      };
       button.onclick = () => {
-        name = title;
+        name = id;
         if (area === roster) get('#gallery').close();
         select();
       };
+      visible.observe(button);
       return button;
     }));
+    area.onkeydown = browse;
   }
-  paintPicker();
 }
 
-function paintPicker() {
-  // Draw each companion once per style and reuse its pose in the gallery.
-  const pose = createMotion().pose;
-  companions.forEach((title, i) => {
-    const canvas = strip.children[i].firstElementChild;
-    const kitten = title === 'Snorlax' || title === 'Soot';
-    createPainter(canvas)(title.toLowerCase(), kitten ? {...pose, facing:.93} : pose, variant);
-    copyPortrait(canvas, roster.children[i].firstElementChild);
-  });
+function browse(event) {
+  const area = event.currentTarget;
+  const items = [...area.children].filter(button => !button.hidden);
+  const index = items.indexOf(event.target);
+  if (index < 0 || event.altKey || event.metaKey || event.ctrlKey) return;
+  const moves = {ArrowLeft:index - 1, ArrowRight:index + 1, Home:0, End:items.length - 1};
+  if (area === roster) {
+    const columns = getComputedStyle(roster).gridTemplateColumns.split(' ').length;
+    moves.ArrowUp = index - columns;
+    moves.ArrowDown = index + columns;
+  }
+  if (!Object.hasOwn(moves, event.key)) return;
+  event.preventDefault();
+  const next = items[Math.max(0, Math.min(items.length - 1, moves[event.key]))];
+  event.target.tabIndex = -1;
+  next.tabIndex = 0;
+  next.focus();
 }
+
+const search = get('#search');
+const groupButtons = all('[data-group]');
+let group = 'all';
+function filterPets() {
+  stopPreview();
+  const query = search.value.trim().toLowerCase();
+  let count = 0, first, selected;
+  for (const button of roster.children) {
+    const id = button.dataset.pet;
+    const matches = (group === 'all' || groups[group].includes(id)) &&
+      (id.includes(query) || petLabels[id].toLowerCase().includes(query));
+    button.hidden = !matches;
+    button.tabIndex = -1;
+    if (matches) {
+      count++;
+      first ??= button;
+      if (name === id) selected = button;
+    }
+  }
+  if (first) (selected ?? first).tabIndex = 0;
+  get('#matches').textContent = count + (count === 1 ? ' pet' : ' pets');
+  get('#empty').hidden = count !== 0;
+  roster.scrollTop = 0;
+  mark(groupButtons, 'group', group);
+}
+function resetGallery() {
+  group = 'all';
+  search.value = '';
+  filterPets();
+}
+for (const button of groupButtons) button.onclick = () => {
+  group = button.dataset.group;
+  filterPets();
+};
+search.oninput = filterPets;
+search.onkeydown = e => {
+  if (e.key === 'ArrowDown' || e.key === 'Enter') {
+    e.preventDefault();
+    roster.querySelector('[tabindex="0"]')?.focus();
+  }
+};
+get('#clear-search').onclick = () => { resetGallery(); search.focus(); };
 
 function reveal() {
   const active = strip.children[companions.indexOf(name)];
@@ -107,7 +231,7 @@ function page(by) {
 function renderCode() {
   const flags = [mode === 'local' && 'mode="local"', toy.checked && 'yarn', voice.checked && 'sound'].filter(Boolean);
   const options = settings.map(e => e.id + '="' + e.value + '"').concat(flags).join(' ');
-  const tag = '<moss-pet pet="' + name.toLowerCase() + '" variant="' + variant + '" ' + options + '></moss-pet>';
+  const tag = '<moss-pet pet="' + name + '" variant="' + variant + '" ' + options + '></moss-pet>';
   const html = mode === 'page' ? tag : '<div style="position:relative; height:360px">\n  ' + tag + '\n</div>';
   get('#snippet').textContent = '<script type="module" src="https://getmoss.pages.dev/v0.4.0/moss-pet.js"></script>\n' + html;
   get('#help').textContent = mode === 'page' ?
@@ -154,17 +278,21 @@ function adjust() {
 function select(initial = false) {
   const url = new URL(location.href);
   if (!initial || shared || name !== companions[0] || variant !== 'original') {
-    url.searchParams.set('pet', name.toLowerCase());
+    url.searchParams.set('pet', name);
     if (variant === 'anime' || params.has('variant')) url.searchParams.set('variant', variant);
     else url.searchParams.delete('variant');
   }
   if (url.href !== location.href) history.replaceState(history.state, '', url);
   if (!initial) remember();
-  mark(all('[data-name]'), 'name', name);
+  mark(all('[data-pet]'), 'pet', name);
+  for (const button of strip.children) {
+    button.tabIndex = button.dataset.pet === name ? 0 : -1;
+    if (button.firstElementChild) fillPortrait(button);
+  }
   mark(all('[data-variant]'), 'variant', variant);
-  for (const el of all('#who,.chosen')) el.textContent = name;
-  copyPortrait(strip.children[companions.indexOf(name)].firstElementChild, sampleCanvas);
-  pet.setAttribute('pet', name.toLowerCase());
+  for (const el of all('#who,.chosen')) el.textContent = petLabels[name];
+  drawPortrait(sampleCanvas, name);
+  pet.setAttribute('pet', name);
   pet.setAttribute('variant', variant);
   pet.home();
   setNap(false);
@@ -187,7 +315,10 @@ function iconButton(id,on,icon,text) {
   use(button,icon);
 }
 function sync() {
-  pet.toggleAttribute('paused', paused || !!openDialog());
+  const dialog = openDialog();
+  pet.toggleAttribute('paused', paused || !!dialog);
+  if (paused || gentle.matches || document.hidden || !dialog?.contains(preview)) stopPreview();
+  if (dialog?.id === 'settings') animatePortrait(sampleCanvas);
   iconButton('motion',paused,paused?'play':'pause',paused?'Resume motion':'Pause motion');
   get('#move').textContent = gentle.matches ? 'Use the buttons to play with' :
     touchscreen.matches ? 'Tap the grass to lead' : 'Move your cursor to lead';
@@ -230,7 +361,10 @@ for (const button of all('[data-open]')) button.onclick = () => {
   openDialog()?.close();
   const panel = get('#'+button.dataset.open);
   panel.showModal();
-  if (panel === get('#gallery')) panel.querySelector('[aria-pressed=true]').focus();
+  if (panel === get('#gallery')) {
+    resetGallery();
+    roster.querySelector('[aria-pressed=true]').focus();
+  }
   sync();
 };
 for (const panel of all('dialog')) {
@@ -252,7 +386,6 @@ for (const button of all('[data-act]')) button.onclick = () => {
 for (const button of all('[data-variant]')) button.onclick = () => {
   if (variant === button.dataset.variant) return;
   variant = button.dataset.variant;
-  paintPicker();
   select();
 };
 for (const button of all('[data-mode]')) button.onclick = () => {
@@ -277,10 +410,7 @@ get('#reset').onclick = () => {
   settings.forEach(s => s.value = s.defaultValue);
   toy.checked = true;
   voice.checked = false;
-  if (variant !== 'original') {
-    variant = 'original';
-    paintPicker();
-  }
+  variant = 'original';
   select();
 };
 stage.addEventListener('pointermove', clearHint, {passive:true});
@@ -301,3 +431,4 @@ new ResizeObserver(fit).observe(stage);
 document.fonts.ready.then(fit);
 gentle.addEventListener('change',sync);
 touchscreen.addEventListener('change',sync);
+document.addEventListener('visibilitychange',sync);
