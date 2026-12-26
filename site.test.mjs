@@ -1,4 +1,4 @@
-import {readFileSync, readdirSync} from 'node:fs';
+import {readFileSync, readdirSync, existsSync} from 'node:fs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {join, dirname} from 'node:path';
@@ -19,20 +19,21 @@ test('the copied embed uses the same version as the playground', () => {
   assert.match(read(prefix + '/LICENSE'), /MIT License/);
 });
 
-test('the 18 pets have live renderers or matched preview and embed sheets', () => {
+test('all picker entries use the same live artists as the embed', async () => {
   const names = javascript.match(/const companions = \[([^\]]+)\]/)[1].match(/[A-Za-z]+/g);
-  assert.equal(new Set(names).size,18);
-  assert.deepEqual(names.splice(0,2), ['Ducky','Midnight']);
-  const files = names.flatMap(name => ['anime','original'].map(art => name.toLowerCase()+'-'+art+'.webp'));
-  for (const folder of ['portraits','showcase',prefix+'/assets']) {
-    assert.deepEqual(readdirSync(join('dist',folder)).sort(),files.sort());
-  }
+  const {petNames} = await import('./dist/' + prefix + '/art/companions.js');
+  assert.equal(new Set(names).size, 18);
+  assert.deepEqual(petNames.slice().sort(), names.map(name => name.toLowerCase()).sort());
+  assert.ok(!existsSync(join('dist',prefix,'assets')));
+  assert.doesNotMatch(html + javascript, /asset-base|\/portraits\/|\/showcase\//);
+  assert.doesNotMatch(read(prefix + '/moss-pet.js'), /\.webp|new Image\(/);
 });
 
-test('both hosted versions include their runtime files and CORS headers', () => {
+test('all three hosted versions include their runtime files and CORS headers', () => {
   const headers = read('_headers').replaceAll('\r','');
   for (const [version, pkg, dirs] of [
-    [prefix, component, ['assets','art','sounds']],
+    [prefix, component, ['art','sounds']],
+    ['v0.2.0', dirname(fileURLToPath(import.meta.resolve('moss-pet-v2'))), ['assets','art','sounds']],
     ['v0.1.0', dirname(fileURLToPath(import.meta.resolve('moss-pet-v1'))), ['assets']],
   ]) {
     assert.ok(headers.includes('/' + version + '/*\n  Access-Control-Allow-Origin: *'));
