@@ -6,7 +6,7 @@ Choose from 40 companions. Move the pointer to lead, click the grass to swat, dr
 
 ![Midnight waving in the summer meadow](public/meadow.png)
 
-The playground runs the same `<moss-pet>` element it shares. Both styles are drawn live on canvas, from picker thumbnails to the full-size meadow. The site starts with muted audio and respects reduced motion.
+The playground runs the same `<moss-pet>` element it shares. Both styles are drawn live on canvas, from picker thumbnails to the full-size meadow. The site respects reduced motion. Sound is on by default and plays when you interact with a pet. The speaker button and **Customize → Sounds** remember your choice on this device, even when you open a shared link. **Reset** restores the default.
 
 ## Add Moss to a site
 
@@ -14,7 +14,7 @@ Run `npm install getmoss` and add `import 'getmoss';` in your browser entry poin
 
 ```html
 <script type="module" src="https://getmoss.pages.dev/v0.5.0/moss-pet.js"></script>
-<moss-pet pet="midnight" eye-color="#ffce70" ear-size="1.08" yarn></moss-pet>
+<moss-pet pet="midnight" eye-color="#ffce70" ear-size="1.08" yarn sound></moss-pet>
 ```
 
 See the [component reference](https://github.com/aryan-astra/moss-npm-package#readme) for attributes, methods, events, TypeScript and audio paths.

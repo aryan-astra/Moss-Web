@@ -12,6 +12,10 @@ async function check(width, height, touch) {
     viewport:{width,height}, hasTouch:touch, isMobile:touch, reducedMotion:'no-preference',
   });
   const errors = [];
+  const sounds = [];
+  page.on('request', request => {
+    if (request.url().includes('/sounds/')) sounds.push(request.url());
+  });
   page.on('pageerror', error => errors.push(error.message));
   page.on('response', response => {
     if (response.status() >= 400) errors.push(response.status() + ' ' + response.url());
@@ -28,7 +32,33 @@ async function check(width, height, touch) {
   const ids = buttons => page.locator(buttons).evaluateAll(items => items.map(item => item.dataset.pet));
   await visit();
   assert.equal(await selected(), 'midnight');
-  assert.equal(await pet.getAttribute('sound'), null);
+  const assertSound = async on => {
+    assert.equal(await pet.getAttribute('sound'), on ? '' : null);
+    assert.equal(await page.isChecked('#voice'), on);
+    assert.equal(await page.getAttribute('#sound', 'aria-pressed'), String(on));
+    assert.equal(await page.getAttribute('#sound', 'aria-label'), on ? 'Turn sound off' : 'Turn sound on');
+    assert.equal(await page.getAttribute('#sound use', 'href'), on ? '#i-volume' : '#i-mute');
+  };
+  await assertSound(true);
+  assert.deepEqual(sounds, [], 'Audio waits for interaction');
+  const [trill] = await Promise.all([
+    page.waitForResponse(response => response.url().endsWith('/sounds/cat-trill.mp3')),
+    activate('[data-act=wave]'),
+  ]);
+  assert.ok(trill.ok(), 'First gesture loads Midnight’s voice');
+  await activate('#sound');
+  await assertSound(false);
+  await visit('?pet=midnight');
+  await assertSound(false);
+  await activate('[data-act=pat]');
+  await activate('[data-open=embed]');
+  assert.doesNotMatch(await page.textContent('#snippet'), / sound/);
+  assert.ok(!sounds.some(url => url.includes('/sounds/cat-pat')));
+  await press('Escape');
+  await activate('#sound');
+  await assertSound(true);
+  await visit();
+  await assertSound(true);
   const companions = await ids('#pets button');
   assert.equal(new Set(companions).size, 40);
   assert.ok(await page.locator('#pets canvas').count() < companions.length);

@@ -86,7 +86,7 @@ try {
   assert.equal(await page.inputValue('#studio-style'), 'anime');
   assert.deepEqual(await look(), config);
   const colored = await snapshot('#studio-pet-art');
-  assert.equal(await pet.getAttribute('sound'), null);
+  assert.equal(await pet.getAttribute('sound'), '');
   assert.equal(await pet.getAttribute('yarn'), null);
   assert.equal(await pet.getAttribute('hue'), '42');
   await visit('?pet=midnight&variant=anime#motion');
@@ -97,11 +97,15 @@ try {
   await page.click('#clear-colors');
   assert.equal((await look()).coatColor,undefined);
   assert.equal((await look()).eyeSize,1.25);
+  await page.uncheck('#voice');
+  assert.equal(await pet.getAttribute('sound'), null);
   await page.click('#reset');
+  assert.equal(await pet.getAttribute('sound'), '');
   assert.equal((await look()).eyeSize,1);
   assert.equal((await look()).earSize,1);
   assert.ok(!new URL(page.url()).searchParams.has('look'));
   const invalid = new URL(site);
+  await page.uncheck('#voice');
   invalid.searchParams.set('look', JSON.stringify({coatColor:'unknown',earSize:100,eyeSize:-1,sound:true}));
   await visit(invalid.href);
   assert.equal((await look()).coatColor,undefined);

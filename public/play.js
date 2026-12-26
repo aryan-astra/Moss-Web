@@ -21,10 +21,16 @@ const mark = (items, key, value) => items.forEach(b =>
   b.setAttribute('aria-pressed', String(b.dataset[key] === value)));
 const use = (el, name) => el.querySelector('use').setAttribute('href', '#i-' + name);
 const storageKey = 'moss.playground';
+// Sound belongs to the visitor and stays separate from shared pet settings.
+const soundKey = storageKey + '.sound';
+try { voice.checked = localStorage.getItem(soundKey) !== 'off'; } catch { /* Keep the markup default. */ }
+function saveSound() {
+  try { localStorage.setItem(soundKey, voice.checked ? 'on' : 'off'); } catch { /* Private browsing. */ }
+}
 let saved;
 try { saved = JSON.parse(localStorage.getItem(storageKey)); } catch { /* Storage is optional. */ }
 // A pet-only link uses the natural palette and Original art, even if a
-// different look is saved. A shared link can never turn on audio.
+// different look is saved.
 const params = new URL(location.href).searchParams;
 const shared = params.has('pet') || params.has('variant') || params.has('look');
 let preset;
@@ -501,6 +507,7 @@ get('#next').onclick = () => page(1);
 get('#home').onclick = returnHome;
 get('#sound').onclick = () => {
   voice.checked = !voice.checked;
+  saveSound();
   adjust();
   if (voice.checked && !paused) pet.play('wave');
 };
@@ -513,7 +520,7 @@ for (const input of all('.editor input')) {
     }
     adjust();
   };
-  if (input !== voice) input.onchange = () => saveSelection();
+  input.onchange = input === voice ? saveSound : () => saveSelection();
 }
 get('#clear-colors').onclick = () => {
   look = normalizeLook({eyeSize:look.eyeSize, earSize:look.earSize});
@@ -525,7 +532,8 @@ get('#reset').onclick = () => {
   settings.forEach(s => s.value = s.defaultValue);
   look = normalizeLook();
   toy.checked = true;
-  voice.checked = false;
+  voice.checked = voice.defaultChecked;
+  saveSound();
   variant = 'original';
   select();
 };
