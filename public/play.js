@@ -1,6 +1,6 @@
-import '/v0.3.0/moss-pet.js';
-import {createPainter} from '/v0.3.0/art/paint.js';
-import {createMotion} from '/v0.3.0/art/motion.js';
+import '/v0.4.0/moss-pet.js';
+import {createPainter} from '/v0.4.0/art/paint.js';
+import {createMotion} from '/v0.4.0/art/motion.js';
 
 const get = selector => document.querySelector(selector);
 const all = selector => Array.from(document.querySelectorAll(selector));
@@ -18,7 +18,11 @@ const voice = get('#voice');
 const mark = (items, key, value) => items.forEach(b =>
   b.setAttribute('aria-pressed', String(b.dataset[key] === value)));
 const use = (el, name) => el.querySelector('use').setAttribute('href', '#i-' + name);
-let name = 'Ducky', variant = 'original', mode = 'page';
+const params = new URL(location.href).searchParams;
+const requested = params.get('pet')?.toLowerCase();
+let name = companions.find(n => n.toLowerCase() === requested) || 'Ducky';
+let variant = params.get('variant') === 'anime' ? 'anime' : 'original';
+let mode = 'page';
 let asleep = false, paused = false, played = false, copied;
 const openDialog = () => get('dialog[open]');
 const sampleCanvas = portrait();
@@ -62,7 +66,8 @@ function paintPicker() {
   const pose = createMotion().pose;
   companions.forEach((title, i) => {
     const canvas = strip.children[i].firstElementChild;
-    createPainter(canvas)(title.toLowerCase(), pose, variant);
+    const kitten = title === 'Snorlax' || title === 'Soot';
+    createPainter(canvas)(title.toLowerCase(), kitten ? {...pose, facing:.93} : pose, variant);
     copyPortrait(canvas, roster.children[i].firstElementChild);
   });
 }
@@ -88,7 +93,7 @@ function renderCode() {
   const options = settings.map(e => e.id + '="' + e.value + '"').concat(flags).join(' ');
   const tag = '<moss-pet pet="' + name.toLowerCase() + '" variant="' + variant + '" ' + options + '></moss-pet>';
   const html = mode === 'page' ? tag : '<div style="position:relative; height:360px">\n  ' + tag + '\n</div>';
-  get('#snippet').textContent = '<script type="module" src="https://getmoss.pages.dev/v0.3.0/moss-pet.js"></script>\n' + html;
+  get('#snippet').textContent = '<script type="module" src="https://getmoss.pages.dev/v0.4.0/moss-pet.js"></script>\n' + html;
   get('#help').textContent = mode === 'page' ?
     'Follows the pointer across the page. Links and buttons stay clickable.' :
     'Stays inside a 360 px section. Change its height to fit your layout.';
@@ -131,6 +136,12 @@ function adjust() {
 }
 
 function select() {
+  const url = new URL(location.href);
+  if (name === 'Ducky') url.searchParams.delete('pet');
+  else url.searchParams.set('pet', name.toLowerCase());
+  if (variant === 'original') url.searchParams.delete('variant');
+  else url.searchParams.set('variant', variant);
+  if (url.href !== location.href) history.replaceState(history.state, '', url);
   mark(all('[data-name]'), 'name', name);
   mark(all('[data-variant]'), 'variant', variant);
   for (const el of all('#who,.chosen')) el.textContent = name;
@@ -162,7 +173,7 @@ function sync() {
   iconButton('motion',paused,paused?'play':'pause',paused?'Resume motion':'Pause motion');
   get('#move').textContent = gentle.matches ? 'Use the buttons to play with' :
     touchscreen.matches ? 'Tap the grass to lead' : 'Move your cursor to lead';
-  get('#where').textContent = gentle.matches ? '.' : ' around the meadow.';
+  get('#where').textContent = gentle.matches ? '.' : touchscreen.matches ? '. Tap again to play.' : '. Click to see a swat.';
   fit();
 }
 function resetHint() {
