@@ -221,8 +221,33 @@
 
 <dialog id="embed" aria-labelledby="add">
   <button class="close round" aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button><h2 id="add">Add <span class="chosen">Midnight</span> to your site</h2>
-  <p>Paste this inside the body of your HTML page.</p>
-  <div class="tabs" role="group" aria-label="Placement"><button data-mode="page" aria-pressed="true">Whole page</button><button data-mode="local" aria-pressed="false">One section</button></div>
+  <div class="tabs" role="group" aria-label="Installation method">
+    <button data-install="hosted" aria-pressed="true">Hosted HTML</button>
+    <button data-install="npm" aria-pressed="false">npm</button>
+  </div>
+  <div id="hosted-guide">
+    <p>Paste the code into the body of your page. It loads Moss from this module.</p>
+    <div class="command">
+      <code id="module-url"></code>
+      <button id="copy-url" class="link" aria-label="Copy module URL"><svg aria-hidden="true"><use href="#i-copy"/></svg><span aria-live="polite">Copy</span></button>
+    </div>
+  </div>
+  <div id="npm-guide" hidden>
+    <p>Install the package in your project.</p>
+    <div class="command">
+      <code id="npm-command"></code>
+      <button id="copy-install" class="link" aria-label="Copy npm install command"><svg aria-hidden="true"><use href="#i-copy"/></svg><span aria-live="polite">Copy</span></button>
+    </div>
+    <p>Import it once in your app’s JavaScript entry file.</p>
+    <div class="command">
+      <code id="npm-import"></code>
+      <button id="copy-import" class="link" aria-label="Copy JavaScript import"><svg aria-hidden="true"><use href="#i-copy"/></svg><span aria-live="polite">Copy</span></button>
+    </div>
+  </div>
+  <div class="placement">
+    <strong>HTML</strong>
+    <div class="tabs" role="group" aria-label="Placement"><button data-mode="page" aria-pressed="true">Whole page</button><button data-mode="local" aria-pressed="false">One section</button></div>
+  </div>
   <pre><code id="snippet"></code></pre>
   <p id="help"></p>
   <div class="end"><button data-open="settings" class="link"><svg aria-hidden="true"><use href="#i-tune"/></svg>Customize</button><button class="pill primary" id="copy-code"><svg aria-hidden="true"><use href="#i-copy"/></svg><span aria-live="polite">Copy code</span></button></div>

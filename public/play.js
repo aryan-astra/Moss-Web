@@ -42,6 +42,12 @@ const requested = shared ? params.get('pet')?.toLowerCase() : saved?.pet;
 let name = companions.includes(requested) ? requested : companions[0];
 let variant = (shared ? params.get('variant') : saved?.variant) === 'anime' ? 'anime' : 'original';
 let mode = 'page';
+let install = 'hosted';
+const packageName = 'getmoss';
+const moduleURL = 'https://getmoss.pages.dev/v0.5.0/moss-pet.js';
+get('#module-url').textContent = moduleURL;
+get('#npm-command').textContent = 'npm install https://getmoss.pages.dev/v0.5.0/getmoss-0.5.0.tgz';
+get('#npm-import').textContent = "import '" + packageName + "';";
 let paused = false, busyTimer;
 const openDialog = () => get('dialog[open]');
 const sampleCanvas = portrait();
@@ -266,7 +272,8 @@ function renderCode() {
   const options = [...settings,...custom].map(e => e.id + '="' + e.value + '"').concat(flags).join(' ');
   const tag = '<moss-pet pet="' + name + '" variant="' + variant + '" ' + options + '></moss-pet>';
   const html = mode === 'page' ? tag : '<div style="position:relative; height:360px">\n  ' + tag + '\n</div>';
-  get('#snippet').textContent = '<script type="module" src="https://getmoss.pages.dev/v0.5.0/moss-pet.js"></script>\n' + html;
+  const script = '<script type="module" src="' + moduleURL + '"></script>\n';
+  get('#snippet').textContent = install === 'hosted' ? script + html : html;
   get('#help').textContent = mode === 'page' ?
     'Follows the pointer across the page. Links and buttons stay clickable.' :
     'Stays inside a 360 px section. Change its height to fit your layout.';
@@ -419,6 +426,9 @@ function copyButton(selector, target) {
 }
 copyButton('#copy-code', get('#snippet'));
 copyButton('#share-look', get('#look-link'));
+copyButton('#copy-url', get('#module-url'));
+copyButton('#copy-install', get('#npm-command'));
+copyButton('#copy-import', get('#npm-import'));
 
 const viewer = get('#motion');
 let showStudio;
@@ -478,6 +488,13 @@ for (const button of all('[data-variant]')) button.onclick = () => {
 for (const button of all('[data-mode]')) button.onclick = () => {
   mode = button.dataset.mode;
   mark(all('[data-mode]'), 'mode', mode);
+  renderCode();
+};
+for (const button of all('[data-install]')) button.onclick = () => {
+  install = button.dataset.install;
+  mark(all('[data-install]'), 'install', install);
+  get('#hosted-guide').hidden = install !== 'hosted';
+  get('#npm-guide').hidden = install !== 'npm';
   renderCode();
 };
 get('#prev').onclick = () => page(-1);

@@ -151,12 +151,22 @@ input[type=checkbox]{width:19px;height:19px;margin-left:0}
 .end{justify-content:space-between;margin:20px 0 0}
 .link{gap:6px;min-height:42px}
 .link:hover,.docs:hover{text-decoration:underline}
-#embed{width:min(508px,94vw)}
-#embed p{color:#425569;margin:0 0 18px}
-#embed h2{margin-bottom:10px}
+#embed{width:min(566px,94vw);max-width:96vw}
+#embed h2{margin-bottom:18px}
+#embed p{font-size:15px;color:#425569;margin:13px 0 7px}
+#embed pre{margin:10px 0;line-height:1.5}
+.command,.placement{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.command{background:#eef3e8;border-radius:14px;padding:4px 8px 4px 13px;font:14px/1.4 Consolas,monospace}
+.command code{overflow-wrap:anywhere}
+.command button{color:var(--green);padding:0 6px;font:700 14px DM,sans-serif;flex:none}
+.command svg{width:18px}
+.placement{margin-top:17px}
+.placement strong{font:600 21px Fredoka,sans-serif}
+.placement .tabs{background:transparent;padding:0}
+#embed .placement button[aria-pressed=true]{color:#215a3e;background:#ddf1d0;box-shadow:none}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#192f43;color:#e9f9d9;padding:18px 16px;border-radius:17px;font:14px/1.6 Consolas,monospace}
 #help{font-size:15px}
-#embed .end{margin:20px 0 26px}
+#embed .end{margin:15px 0}
 .docs{color:#335876;font-weight:600;font-size:14px}
 @media(max-width:1160px){#pets{--count:7}main{--space:25px}footer{gap:8px}}
 @media(max-width:1050px){#pets{--count:7;--cell:52px}.customize{font-size:0;gap:0;width:46px;padding:0}.utilities{gap:5px}.utilities .round{width:37px;height:37px}}
@@ -222,8 +232,22 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#192f43;color:#e9f9d9
   #settings .end{gap:13px;font-size:14px}
   #settings .done{padding:0 13px}
   .tabs button{padding:0 11px;font-size:14px}
+  #embed h2{font-size:24px;margin:0 39px 12px 0}
+  #embed p{font-size:14px;margin:9px 0 6px}
+  #embed pre{font-size:13px;line-height:1.4;padding:13px;margin:7px 0}
+  #embed .placement{margin-top:10px}
+  #embed .command{font-size:13px}
+  #embed .end{margin:10px 0}
 }
 @media(max-width:379px){
+  #embed{padding:17px 13px}
+  #embed pre,#embed .command{padding:9px}
+  #embed .placement button{padding:0 8px;font-size:13px}
+  #embed .end{font-size:14px;gap:5px}
+  #embed .docs{font-size:13px}
+  #embed .command{padding-block:2px}
+  #embed .command button{gap:3px}
+  #embed .command button svg{display:none}
   #settings h2{font-size:23px;min-height:30px}
   #settings .end{gap:8px;font-size:13px}
   #share-look{gap:4px}
