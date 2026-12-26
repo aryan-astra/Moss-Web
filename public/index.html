@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fcfaf2">
+  <title>Moss — A little friend for your cursor</title>
+  <meta name="description" content="Pick a tiny companion for your website. Try all 16 Moss pets, switch between Original and Anime, then copy two lines of HTML.">
+  <link rel="icon" href="/logo.png">
+  <link rel="canonical" href="https://moss-web.pages.dev/">
+  <meta property="og:title" content="Moss — A little friend for your cursor">
+  <meta property="og:description" content="Pick from 16 interactive pets, try Anime mode, and add a companion to your own site.">
+  <meta property="og:image" content="https://moss-web.pages.dev/meadow.png">
+  <link rel="preload" href="/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/play.js"></script>
+</head>
+<body>
+  <a class="skip" href="#playground">Skip to the playground</a>
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="github" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 .7a11.6 11.6 0 0 0-3.7 22.6c.6.1.8-.25.8-.56v-2.1c-3.26.7-3.95-1.37-3.95-1.37-.54-1.32-1.3-1.68-1.3-1.68-1.05-.73.08-.72.08-.72 1.17.09 1.79 1.21 1.79 1.21 1.03 1.8 2.73 1.28 3.4.98.11-.75.42-1.27.75-1.56-2.6-.28-5.33-1.29-5.33-5.75 0-1.26.45-2.3 1.2-3.12-.12-.3-.52-1.5.12-3.1 0 0 .98-.31 3.21 1.2A11.3 11.3 0 0 1 12 6.3c.99 0 1.99.13 2.92.39 2.23-1.52 3.2-1.2 3.2-1.2.65 1.6.25 2.8.13 3.1.75.82 1.2 1.86 1.2 3.12 0 4.47-2.74 5.47-5.35 5.75.42.37.8 1.08.8 2.18v3.1c0 .31.2.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></symbol>
+    <symbol id="external" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+    <symbol id="code" viewBox="0 0 24 24"><path d="m7 6-6 6 6 6M17 6l6 6-6 6M14 3l-4 18"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4 20 12 6 20Z"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="heart" viewBox="0 0 24 24"><path fill="#f2a0a2" d="M12 21C10 19 2 14 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 6-8 11-10 13Z"/></symbol>
+    <symbol id="star" viewBox="0 0 24 24"><path d="M10 2C9 9 7 11 1 12c6 1 8 3 9 10 1-7 3-9 9-10-6-1-8-3-9-10Z" fill="#f8c557"/><path d="M19 2v5M16.5 4.5h5"/></symbol>
+    <symbol id="wave" viewBox="0 0 24 24"><path d="M11 20C4 21 3 15 7 13l2-3q3-4 6 0l2 3c4 2 3 8-3 7Z" fill="#e2b27a"/><g fill="#e2b27a"><ellipse cx="3.5" cy="9" rx="2" ry="2.4"/><ellipse cx="20.5" cy="9" rx="2" ry="2.4"/><ellipse cx="9" cy="4.5" rx="2" ry="2.6"/><ellipse cx="15" cy="4.5" rx="2" ry="2.6"/></g></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M19 16A10 10 0 0 1 8 3a9.5 9.5 0 1 0 11 13Z" fill="#ffdb76"/><path d="M17 3v6m-3-3h6"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M4 16a2 2 0 0 1-1-2V5q0-2 2-2h9a2 2 0 0 1 2 1"/></symbol>
+    <symbol id="notes" viewBox="0 0 24 24"><path d="M9 18V6l11-3v12M9 10l11-3"/><g fill="#a2c6be"><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="15" rx="3" ry="2.5"/></g></symbol>
+    <symbol id="windows" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M2 2h9v9H2zM13 2h9v9h-9zM2 13h9v9H2zM13 13h9v9h-9z"/></symbol>
+  </svg>
+  <header class="wrap">
+    <a class="logo" href="#top"><img src="/logo.png" width="45" height="45" alt="">Moss</a>
+    <nav aria-label="Main"><a href="#companions">Companions</a><a href="#embed">Embed</a><a href="#guide">Guide</a></nav>
+    <a class="github" href="https://github.com/aryan-astra/moss-npm-package"><svg><use href="#github"/></svg>GitHub<svg><use href="#external"/></svg></a>
+  </header>
+  <main class="wrap" id="top">
+    <section class="hero" aria-labelledby="title">
+      <div class="intro">
+        <div class="eyebrow"><span></span> Interactive web pets</div>
+        <h1 id="title">A little friend<br>for your <em>cursor.<svg viewBox="0 0 250 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 16Q83 -4 244 6Q246 7 242 10Q118 7 9 20Z" fill="#f2ba52"/></svg></em></h1>
+        <p>Meet Moss. Pick a pet that follows your pointer, plays when you click, and curls up for a nap when you take a break.</p>
+        <div class="actions"><a href="#embed" class="primary"><svg><use href="#code"/></svg>Add to your site</a><a class="windows" href="https://github.com/aryan-astra/Moss"><svg><use href="#windows"/></svg>Windows app<svg><use href="#external"/></svg></a></div>
+      </div>
+      <div id="playground" aria-label="Live pet playground">
+        <div id="field">
+          <moss-pet mode="local" pet="snorlax" variant="anime" size="158" asset-base="/showcase/"></moss-pet>
+          <div class="scenelabel"><i></i><span id="who">Snorlax</span></div>
+          <button id="motion" class="round" aria-label="Pause motion" title="Pause motion"><svg><use href="#pause"/></svg></button>
+          <p id="notice" role="status"></p>
+        </div>
+        <div class="gestures" role="group" aria-label="Play a reaction">
+          <button data-act="wave"><svg><use href="#wave"/></svg>Wave</button>
+          <button data-act="pat"><svg><use href="#heart"/></svg>Pat</button>
+          <button data-act="dance"><svg><use href="#notes"/></svg>Dance</button>
+          <button data-act="sleep"><svg><use href="#moon"/></svg><span>Nap</span></button>
+        </div>
+      </div>
+    </section>
+    <section id="companions" aria-labelledby="choice">
+      <div class="bar">
+        <h2 id="choice">Choose a companion</h2>
+        <div class="styles" role="group" aria-label="Art style"><button data-variant="original" aria-pressed="false">Original</button><button data-variant="anime" aria-pressed="true"><svg><use href="#star"/></svg>Anime</button></div>
+        <div class="paging"><button id="prev" class="round" aria-label="Previous companions"><svg><use href="#arrow"/></svg></button><button id="next" class="round" aria-label="Next companions"><svg><use href="#arrow"/></svg></button></div>
+      </div>
+      <div class="pets" role="group" aria-label="Companions"></div>
+      <p class="hint">Move inside the meadow to lead your pet. Rub back and forth for dizzy eyes.</p>
+    </section>
+    <section id="embed" aria-labelledby="embedtitle">
+      <div class="settings">
+        <h2 id="embedtitle">Make it yours</h2>
+        <p>Adjust <span id="chosen">Snorlax</span> here, then paste the code into your page.</p>
+        <div id="mini"><img src="/portraits/snorlax-anime.webp" alt=""></div>
+        <label>Size <input id="size" type="range" value="80" min="32" max="220" step="2"><output for="size"></output></label>
+        <label>Speed <input id="speed" type="range" value="1" min="0.4" max="2" step="0.1"><output for="speed"></output></label>
+        <label>Hue <input id="hue" type="range" value="0" min="-180" max="180"><output for="hue"></output></label>
+        <button id="reset">Reset adjustments</button>
+      </div>
+      <div class="snippet">
+        <div class="bar"><h3>Website embed</h3><button class="primary" id="copy-code"><svg><use href="#copy"/></svg><span aria-live="polite">Copy code</span></button></div>
+        <div class="placement" role="group" aria-label="Embed area"><button data-mode="page" aria-pressed="true">Whole page</button><button data-mode="local" aria-pressed="false">One section</button></div>
+        <pre><code id="snippet"></code></pre>
+        <p id="help"></p><a href="https://github.com/aryan-astra/moss-npm-package#install-from-github">Install with npm <svg><use href="#external"/></svg></a>
+      </div>
+    </section>
+    <section id="guide">
+      <h2>A few things to know</h2>
+      <details><summary>Where should I put the code?</summary><p>Paste it inside the body of an HTML page. Choose One section for a contained playground, or Whole page to follow the visitor around the site. If the site builder blocks custom scripts, use its developer settings or self-host the module.</p></details>
+      <details><summary>Will my pet get in the way?</summary><p>Links, buttons and scrolling stay usable. A tap on open space sets a destination on touchscreens. Moss follows your system’s reduced motion setting. You can offer a pause button with the component’s <code>pause()</code> and <code>resume()</code> methods.</p></details>
+      <details><summary>What’s different from the Windows app?</summary><p>The web pet stays inside the page, with eight animations and two styles. The Windows app can travel between windows, build homes, chase toys and react to music. Web pets are silent and have no access to desktop activity.</p></details>
+      <details><summary>Can I host everything myself?</summary><p>Yes. Copy the module, license and artwork from <a href="https://github.com/aryan-astra/moss-npm-package">the package repository</a>. Keep the assets folder alongside the JavaScript file or provide an asset-base URL. The hosted embed requests the module and the selected pet’s artwork from this site. It sends no pointer data.</p></details>
+    </section>
+    <noscript>Enable JavaScript to try the pets or browse the <a href="https://github.com/aryan-astra/moss-npm-package">component source</a>.</noscript>
+  </main>
+  <footer class="wrap"><a class="logo" href="#top"><img src="/logo.png" width="35" height="35" alt="">Moss</a><a href="https://github.com/aryan-astra/Moss-Web">Website source</a><a href="https://github.com/aryan-astra/moss-npm-package">Component</a><a href="https://github.com/aryan-astra/Moss">Windows</a></footer>
+</body>
+</html>
