@@ -228,14 +228,18 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#192f43;color:#e9f9d9
   .settings{gap:10px}
   #tricks{font-size:14px;line-height:1.35}
 }
-@media(max-height:500px) and (min-width:671px){
-  main{min-height:420px;--footer:80px}
-  .intro{top:68px}
-  h1{font-size:38px}
+@media(max-height:500px) and (min-width:500px){
+  main{min-height:320px;--footer:calc(66px + max(10px,env(safe-area-inset-bottom)))}
+  header,footer{left:max(var(--space),env(safe-area-inset-left));right:max(var(--space),env(safe-area-inset-right))}
+  header{top:max(10px,env(safe-area-inset-top))}
+  .intro{top:59px}
+  h1{font-size:min(7vw,36px)}
   .intro p{display:none}
   .brand{font-size:30px}
+  .brand img{width:38px;height:38px}
   .pill{min-height:36px}
-  footer{bottom:17px}
+  .gestures{margin-top:8px}
+  footer{bottom:max(10px,env(safe-area-inset-bottom))}
   #pets{--cell:46px}
 }
 @media(min-width:671px) and (max-width:970px){
@@ -255,6 +259,21 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#192f43;color:#e9f9d9
   #pet-count{position:absolute;left:-9999px}
   .customize{width:40px;padding:0}
   .customize span{display:none}
+}
+@media(min-width:500px) and (max-width:670px) and (max-height:500px){
+  footer{max-width:none;flex-wrap:nowrap;gap:6px}
+  .dock{order:0;width:auto}
+  #pets{--count:3;--cell:44px}
+  .utilities{gap:3px}
+  .utilities .round,.customize{width:34px;height:34px;min-height:34px;padding:0}
+  .customize span{display:none}
+  #all{font-size:13px;padding:0 8px}
+  .gestures .pill{min-height:43px}
+  .gestures svg{height:17px}
+}
+@media(max-width:499px) and (max-height:547px){
+  main{min-height:440px}
+  .intro{top:68px}
 }
 @media(max-width:359px){
   footer{gap:6px}

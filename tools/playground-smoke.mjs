@@ -101,6 +101,7 @@ async function check(width, height, touch) {
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.locator('#hint').waitFor({state:'hidden'});
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollHeight), height);
   assert.deepEqual(errors, []);
   await page.close();
   console.log(width + '×' + height + ' passed');
@@ -110,6 +111,7 @@ try {
   await check(1366,768,false);
   await check(390,844,true);
   await check(320,568,true);
+  await check(844,390,true);
 } finally {
   await browser.close();
 }
