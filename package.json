@@ -1,0 +1,16 @@
+{
+  "name": "moss-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@aryan-astra/moss-pet": "https://codeload.github.com/aryan-astra/moss-npm-package/tar.gz/8320d5d2ce9ec7b9ab74de033dafda6ddc93abed"
+  }
+}
