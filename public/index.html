@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#89cfff">
   <title>Moss — A pet for your cursor</title>
-  <meta name="description" content="Choose a tiny companion for your website. Play with Ducky, Midnight and 16 more pets, then copy your own HTML embed.">
+  <meta name="description" content="Play with Midnight the black cat and 17 more animated pets. Pick a companion and copy the HTML to add one to your website.">
   <link rel="canonical" href="https://getmoss.pages.dev/">
   <meta property="og:title" content="Moss — A pet for your cursor">
   <meta property="og:description" content="Meet 18 little friends. Give one a pat, toss the yarn and take a pet home to your website.">
@@ -51,14 +51,14 @@
   </header>
 
   <div id="field">
-    <moss-pet pet="ducky" variant="original" size="142" yarn home-y=".65" mode="local"></moss-pet>
+    <moss-pet pet="midnight" variant="original" size="142" yarn home-y=".65" mode="local"></moss-pet>
     <span id="hint" aria-hidden="true">
       <svg viewBox="0 0 72 42"><path d="M67 5Q50 39 6 29m0 0 12-9M6 29l9 10"/></svg>Toss me!
     </span>
   </div>
   <section class="intro" aria-labelledby="title">
     <h1 id="title">A pet for your cursor<span class="cursor" aria-hidden="true"><svg aria-hidden="true"><use href="#i-pointer"/></svg><i></i></span></h1>
-    <p><span id="move">Move your cursor to lead</span> <b id="who">Ducky</b><span id="where">. Click to see a swat.</span></p>
+    <p><span id="move">Move your cursor to lead</span> <b id="who" aria-live="polite">Midnight</b><span id="where">. Click to see a swat.</span></p>
     <div class="gestures" role="group" aria-label="Play together">
       <button class="pill" data-act="pat"><svg aria-hidden="true"><use href="#i-heart"/></svg><span>Pat</span></button>
       <button class="pill" data-act="wave"><svg aria-hidden="true"><use href="#i-hand"/></svg><span>Wave</span></button>
@@ -90,7 +90,7 @@
 </dialog>
 
 <dialog id="settings" aria-labelledby="edit">
-  <button class="close round" aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button><h2 id="edit">Customize <span class="chosen">Ducky</span></h2>
+  <button class="close round" aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button><h2 id="edit">Customize <span class="chosen">Midnight</span></h2>
   <div class="sample"><div class="portrait"></div><div class="tabs" role="group" aria-label="Art style"><button data-variant="original" aria-pressed="true">Original</button><button data-variant="anime" aria-pressed="false">Anime</button></div></div>
   <div class="settings">
     <label>Size <output for="size"></output><input id="size" type="range" value="80" min="32" max="220" step="2"></label>
@@ -103,7 +103,7 @@
 </dialog>
 
 <dialog id="embed" aria-labelledby="add">
-  <button class="close round" aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button><h2 id="add">Add <span class="chosen">Ducky</span> to your site</h2>
+  <button class="close round" aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button><h2 id="add">Add <span class="chosen">Midnight</span> to your site</h2>
   <p>Paste this inside the body of your HTML page.</p>
   <div class="tabs" role="group" aria-label="Placement"><button data-mode="page" aria-pressed="true">Whole page</button><button data-mode="local" aria-pressed="false">One section</button></div>
   <pre><code id="snippet"></code></pre>

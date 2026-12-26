@@ -8,7 +8,7 @@ const pet = get('moss-pet');
 const stage = get('#field');
 const strip = get('#pets');
 const roster = get('#roster');
-const companions = ['Ducky','Midnight','Snorlax','Moss','Clover','Inky','Ayush','Pip',
+const companions = ['Midnight','Ducky','Snorlax','Moss','Clover','Inky','Ayush','Pip',
   'Puck','Waffle','Maple','Ember','Boba','Soot','Skipper','Lark','Pipkin','Bramble'];
 const gentle = matchMedia('(prefers-reduced-motion: reduce)');
 const touchscreen = matchMedia('(pointer: coarse)');
@@ -18,14 +18,30 @@ const voice = get('#voice');
 const mark = (items, key, value) => items.forEach(b =>
   b.setAttribute('aria-pressed', String(b.dataset[key] === value)));
 const use = (el, name) => el.querySelector('use').setAttribute('href', '#i-' + name);
+const storageKey = 'moss.playground';
+let saved;
+try { saved = JSON.parse(localStorage.getItem(storageKey)); } catch { /* Storage is optional. */ }
+for (const input of settings) {
+  const value = saved?.[input.id];
+  if (Number.isFinite(value) && value >= +input.min && value <= +input.max) input.value = value;
+}
+if (typeof saved?.yarn === 'boolean') toy.checked = saved.yarn;
+// A shared link describes the whole look. A pet-only link always uses Original.
 const params = new URL(location.href).searchParams;
-const requested = params.get('pet')?.toLowerCase();
-let name = companions.find(n => n.toLowerCase() === requested) || 'Ducky';
-let variant = params.get('variant') === 'anime' ? 'anime' : 'original';
+const shared = params.has('pet') || params.has('variant');
+const requested = shared ? params.get('pet')?.toLowerCase() : saved?.pet;
+let name = companions.find(n => n.toLowerCase() === requested) || companions[0];
+let variant = (shared ? params.get('variant') : saved?.variant) === 'anime' ? 'anime' : 'original';
 let mode = 'page';
 let asleep = false, paused = false, played = false, copied;
 const openDialog = () => get('dialog[open]');
 const sampleCanvas = portrait();
+
+function remember() {
+  const choices = {pet: name.toLowerCase(), variant, yarn: toy.checked};
+  for (const input of settings) choices[input.id] = +input.value;
+  try { localStorage.setItem(storageKey, JSON.stringify(choices)); } catch { /* Private browsing. */ }
+}
 
 function portrait() {
   const canvas = document.createElement('canvas');
@@ -135,13 +151,15 @@ function adjust() {
   renderCode();
 }
 
-function select() {
+function select(initial = false) {
   const url = new URL(location.href);
-  if (name === 'Ducky') url.searchParams.delete('pet');
-  else url.searchParams.set('pet', name.toLowerCase());
-  if (variant === 'original') url.searchParams.delete('variant');
-  else url.searchParams.set('variant', variant);
+  if (!initial || shared || name !== companions[0] || variant !== 'original') {
+    url.searchParams.set('pet', name.toLowerCase());
+    if (variant === 'anime' || params.has('variant')) url.searchParams.set('variant', variant);
+    else url.searchParams.delete('variant');
+  }
   if (url.href !== location.href) history.replaceState(history.state, '', url);
+  if (!initial) remember();
   mark(all('[data-name]'), 'name', name);
   mark(all('[data-variant]'), 'variant', variant);
   for (const el of all('#who,.chosen')) el.textContent = name;
@@ -251,7 +269,10 @@ get('#sound').onclick = () => {
   if (voice.checked && !paused) pet.play('wave');
 };
 get('#motion').onclick = () => { paused = !paused; sync(); };
-for (const input of all('.settings input')) input.oninput = adjust;
+for (const input of all('.settings input')) {
+  input.oninput = adjust;
+  if (input !== voice) input.onchange = remember;
+}
 get('#reset').onclick = () => {
   settings.forEach(s => s.value = s.defaultValue);
   toy.checked = true;
@@ -274,7 +295,7 @@ pet.addEventListener('moss-error', () => {
 });
 pet.addEventListener('moss-ready', () => get('#notice').textContent = '');
 makePicker();
-select();
+select(true);
 sync();
 new ResizeObserver(fit).observe(stage);
 document.fonts.ready.then(fit);
