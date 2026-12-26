@@ -330,7 +330,8 @@ function applyLook() {
   for (const input of details) {
     const value = look[input.dataset.look];
     input.value = value ?? input.defaultValue;
-    if (input.type === 'color') {
+    // Some WebKit builds expose color controls as text. Only sliders have outputs.
+    if (input.getAttribute('type') === 'color') {
       input.parentElement.style.setProperty('--swatch', value ?? '');
       input.nextElementSibling.textContent = value ?? 'Natural';
       input.setAttribute('aria-description', value ?? 'Natural color');

@@ -34,6 +34,8 @@ Open [localhost](http://127.0.0.1:8080). Rebuild after editing `public/`. The em
 
 With Playwright available, run the checks in `tools/` with a site URL as the first argument. Use `node tools/embed-smoke.mjs https://getmoss.pages.dev/` on a deployment to check cross-origin imports, all 80 pet and style combinations, custom features and sound delivery in Chromium, Firefox and WebKit.
 
+Run `node tools/sound-smoke.mjs http://127.0.0.1:8080/` to verify first-gesture playback, mute persistence across shared links and controls when storage is blocked in those three browsers.
+
 ## Cloudflare Pages
 
 Upload `dist/` to both `getmoss` and `moss-web`. Keep `_headers` and all versioned directories intact. The build packs a [direct install archive](https://getmoss.pages.dev/v0.5.0/getmoss-0.5.0.tgz) from the same dependency. When shipping a new embed, keep the previous dependency under a versioned alias, update the hosted import, refresh the lockfile and test an embed from another origin.
