@@ -4,7 +4,7 @@
 
 Choose from 40 companions. Move the pointer to lead, click the grass to swat, drag to reach with both paws or tap the pet to give it a pat. Try [Midnight](https://getmoss.pages.dev/?pet=midnight) or [Anime Inky](https://getmoss.pages.dev/?pet=inky&variant=anime). Use **Customize** to change colors, eye and ear sizes, movement, yarn and sound. Share the resulting URL. [Movement Studio](https://getmoss.pages.dev/#motion) lets you turn your pet and scrub through each action.
 
-![Ducky in the summer meadow](public/meadow.png)
+![Midnight waving in the summer meadow](public/meadow.png)
 
 The playground runs the same `<moss-pet>` element it shares. Both styles are drawn live on canvas, from picker thumbnails to the full-size meadow. The site starts with muted audio and respects reduced motion.
 
