@@ -1,3 +1,7 @@
+/v0.3.0/*
+  Access-Control-Allow-Origin: *
+  Cross-Origin-Resource-Policy: cross-origin
+  Cache-Control: public, max-age=86400
 /v0.2.0/*
   Access-Control-Allow-Origin: *
   Cross-Origin-Resource-Policy: cross-origin
@@ -11,8 +15,4 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 /fonts/*
-  Cache-Control: public, max-age=86400
-/portraits/*
-  Cache-Control: public, max-age=86400
-/showcase/*
   Cache-Control: public, max-age=86400
