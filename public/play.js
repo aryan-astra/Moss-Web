@@ -1,6 +1,7 @@
 import {petNames, petLabels, petGroups as groups} from '/v0.5.0/moss-pet.js';
 import {createPainter} from '/v0.5.0/art/paint.js';
 import {createMotion} from '/v0.5.0/art/motion.js';
+import {createStudio} from './motion.js';
 
 const get = selector => document.querySelector(selector);
 const all = selector => Array.from(document.querySelectorAll(selector));
@@ -362,17 +363,37 @@ get('#copy-code').onclick = async () => {
   copied = setTimeout(() => copyLabel('Copy code'), 2400);
 };
 
-for (const button of all('[data-open]')) button.onclick = () => {
+const viewer = get('#motion');
+let showStudio;
+function openPanel(id) {
+  const panel = get('#'+id);
+  if (panel.open) return;
   openDialog()?.close();
-  const panel = get('#'+button.dataset.open);
   if (panel === get('#tricks')) paintTricks();
   panel.showModal();
+  if (panel === viewer) {
+    showStudio ??= createStudio(panel, gentle, (id, style) => {
+      name = id;
+      variant = style;
+      select();
+    });
+    showStudio(name, variant, get('#hue').value, paused);
+    if (!location.hash) history.replaceState(history.state, '', '#motion');
+  }
   if (panel === get('#gallery')) {
     resetGallery();
     roster.querySelector('[aria-pressed=true]').focus();
   }
   sync();
-};
+}
+for (const button of all('[data-open]')) button.onclick = () => openPanel(button.dataset.open);
+viewer.addEventListener('close', () => {
+  if (location.hash === '#motion') history.replaceState(history.state, '', location.pathname + location.search);
+});
+addEventListener('hashchange', () => {
+  if (location.hash === '#motion') openPanel('motion');
+  else viewer.close();
+});
 for (const panel of all('dialog')) {
   panel.addEventListener('close', sync);
   for (const button of panel.querySelectorAll('.close,.done')) button.onclick = () => panel.close();
@@ -441,6 +462,7 @@ makePicker();
 setNap(false);
 select(true);
 sync();
+if (location.hash === '#motion') openPanel('motion');
 new ResizeObserver(fit).observe(stage);
 document.fonts.ready.then(fit);
 gentle.addEventListener('change',sync);

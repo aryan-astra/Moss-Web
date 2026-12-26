@@ -14,6 +14,7 @@
   <link rel="preload" href="/summer.webp" as="image">
   <link rel="preload" href="/fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/motion.css">
   <script type="module" src="/play.js"></script>
 </head>
 <body>
@@ -34,6 +35,9 @@
   <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l13-8Z"/></symbol>
   <symbol id="i-prev" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
   <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-turn" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+  <symbol id="i-drag" viewBox="0 0 24 24"><path d="M2 12h20M6 8l-4 4 4 4m12-8 4 4-4 4"/></symbol>
+  <symbol id="i-film" viewBox="0 0 24 24"><rect fill="#ffce69" x="2" y="3" width="20" height="18" rx="4"/><path fill="#fffef8" d="m10 8 6 4-6 4Z"/><path d="M6 3v18M18 3v18M2 9h4m-4 6h4m12-6h4m-4 6h4"/></symbol>
   <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></symbol>
   <symbol id="i-tune" viewBox="0 0 24 24"><path d="M3 7h4m6 0h8M3 17h8m6 0h4"/><circle cx="10" cy="7" r="3"/><circle cx="14" cy="17" r="3"/></symbol>
@@ -98,6 +102,11 @@
     <button data-act="dizzy">Dizzy</button>
     <button data-act="busy">Busy</button>
   </div>
+  <button data-open="motion" aria-haspopup="dialog">
+    <svg aria-hidden="true"><use href="#i-film"/></svg>
+    <span>Movement Studio<small>Turn your pet and replay each trick in slow motion.</small></span>
+    <svg aria-hidden="true"><use href="#i-next"/></svg>
+  </button>
   <h3>How to play</h3>
   <ul>
     <li>Tap your pet for a pat or the grass for a swat.</li>
@@ -108,6 +117,61 @@
   </ul>
   <p id="still-tip" hidden>Reduced motion is on. Use the buttons to try still poses.</p>
   <button class="pill primary done">Back to play</button>
+</dialog>
+
+<dialog id="motion" aria-labelledby="studio-title">
+  <button class="close round" aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+  <div class="studio-head">
+    <h2 id="studio-title">Movement Studio</h2>
+    <select id="studio-pet" aria-label="Pet"></select>
+    <select id="studio-style" aria-label="Art style">
+      <option value="original">Original</option>
+      <option value="anime">Anime</option>
+    </select>
+  </div>
+  <div class="studio-grid">
+    <div class="studio-preview">
+      <div id="studio-scene">
+        <canvas id="studio-pet-art" aria-hidden="true"></canvas>
+        <canvas id="studio-guides" hidden aria-hidden="true"></canvas>
+        <span><svg aria-hidden="true"><use href="#i-drag"/></svg>Drag to turn</span>
+      </div>
+      <input id="studio-time" type="range" min="0" max="720" value="0" aria-label="Clip time in milliseconds">
+      <div class="studio-playback">
+        <button class="round primary" id="studio-play" aria-label="Play clip"><svg aria-hidden="true"><use href="#i-play"/></svg></button>
+        <span id="studio-clock" aria-hidden="true"></span>
+        <div class="tabs" role="group" aria-label="Playback speed">
+          <button data-rate=".25" aria-pressed="false">0.25×</button>
+          <button data-rate=".5" aria-pressed="false">0.5×</button>
+          <button data-rate="1" aria-pressed="true">1×</button>
+        </div>
+      </div>
+    </div>
+    <div class="studio-tools">
+      <div class="studio-clips">
+        <label for="studio-clip">Motion</label>
+        <button class="round" data-skip="-1" aria-label="Previous clip"><svg aria-hidden="true"><use href="#i-prev"/></svg></button>
+        <select id="studio-clip"></select>
+        <button class="round" data-skip="1" aria-label="Next clip"><svg aria-hidden="true"><use href="#i-next"/></svg></button>
+      </div>
+      <div class="compass" role="group" aria-label="Facing direction">
+        <button data-heading="225" aria-label="Up left"><svg aria-hidden="true"><use href="#i-turn"/></svg></button>
+        <button data-heading="270" aria-label="Up"><svg aria-hidden="true"><use href="#i-turn"/></svg></button>
+        <button data-heading="315" aria-label="Up right"><svg aria-hidden="true"><use href="#i-turn"/></svg></button>
+        <button data-heading="180" aria-label="Left"><svg aria-hidden="true"><use href="#i-turn"/></svg></button>
+        <output for="studio-angle">45°</output>
+        <button data-heading="0" aria-label="Right"><svg aria-hidden="true"><use href="#i-turn"/></svg></button>
+        <button data-heading="135" aria-label="Down left"><svg aria-hidden="true"><use href="#i-turn"/></svg></button>
+        <button data-heading="90" aria-label="Down"><svg aria-hidden="true"><use href="#i-turn"/></svg></button>
+        <button data-heading="45" aria-label="Down right"><svg aria-hidden="true"><use href="#i-turn"/></svg></button>
+      </div>
+      <div class="studio-sliders">
+        <label>Direction<input id="studio-angle" type="range" min="0" max="359" value="45"></label>
+        <label>Zoom <output for="studio-zoom">100%</output><input id="studio-zoom" type="range" min="60" max="120" step="5" value="100" aria-valuetext="100%"></label>
+        <label class="option"><input id="studio-contacts" type="checkbox">Show contacts</label>
+      </div>
+    </div>
+  </div>
 </dialog>
 
 <dialog id="gallery" aria-labelledby="pick">
