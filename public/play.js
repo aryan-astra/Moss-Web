@@ -1,7 +1,7 @@
-import '/v0.4.0/moss-pet.js';
-import {createPainter} from '/v0.4.0/art/paint.js';
-import {createMotion} from '/v0.4.0/art/motion.js';
-import {petNames, petLabels} from '/v0.4.0/art/companions.js';
+import '/v0.5.0/moss-pet.js';
+import {createPainter} from '/v0.5.0/art/paint.js';
+import {createMotion} from '/v0.5.0/art/motion.js';
+import {petNames, petLabels} from '/v0.5.0/art/companions.js';
 
 const get = selector => document.querySelector(selector);
 const all = selector => Array.from(document.querySelectorAll(selector));
@@ -233,7 +233,7 @@ function renderCode() {
   const options = settings.map(e => e.id + '="' + e.value + '"').concat(flags).join(' ');
   const tag = '<moss-pet pet="' + name + '" variant="' + variant + '" ' + options + '></moss-pet>';
   const html = mode === 'page' ? tag : '<div style="position:relative; height:360px">\n  ' + tag + '\n</div>';
-  get('#snippet').textContent = '<script type="module" src="https://getmoss.pages.dev/v0.4.0/moss-pet.js"></script>\n' + html;
+  get('#snippet').textContent = '<script type="module" src="https://getmoss.pages.dev/v0.5.0/moss-pet.js"></script>\n' + html;
   get('#help').textContent = mode === 'page' ?
     'Follows the pointer across the page. Links and buttons stay clickable.' :
     'Stays inside a 360 px section. Change its height to fit your layout.';
@@ -322,7 +322,7 @@ function sync() {
   pet.toggleAttribute('paused', paused || !!dialog);
   if (paused || gentle.matches || document.hidden || !dialog?.contains(preview)) stopPreview();
   if (dialog?.id === 'settings') animatePortrait(sampleCanvas);
-  iconButton('motion',paused,paused?'play':'pause',paused?'Resume motion':'Pause motion');
+  iconButton('pause-play',paused,paused?'play':'pause',paused?'Resume motion':'Pause motion');
   get('#move').textContent = gentle.matches ? 'Use the buttons to play with' :
     touchscreen.matches ? 'Tap the grass to lead' : 'Move your cursor to lead';
   get('#where').textContent = gentle.matches ? '.' : touchscreen.matches ? '. Tap your pet for a pat.' : '. Click to swat. Scroll to roll.';
@@ -418,7 +418,7 @@ get('#sound').onclick = () => {
   adjust();
   if (voice.checked && !paused) pet.play('wave');
 };
-get('#motion').onclick = () => { paused = !paused; sync(); };
+get('#pause-play').onclick = () => { paused = !paused; sync(); };
 for (const input of all('.settings input')) {
   input.oninput = adjust;
   if (input !== voice) input.onchange = remember;

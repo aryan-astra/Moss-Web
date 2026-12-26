@@ -93,11 +93,11 @@ async function check(width, height, touch) {
   await visit();
   assert.equal(await selected(), 'shorthair');
   assert.equal(await pet.getAttribute('variant'), 'anime');
-  await activate('#motion');
+  await activate('#pause-play');
   await activate('#all');
   await press('Escape');
   assert.equal(await pet.getAttribute('paused'), '');
-  await activate('#motion');
+  await activate('#pause-play');
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.locator('#hint').waitFor({state:'hidden'});
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
