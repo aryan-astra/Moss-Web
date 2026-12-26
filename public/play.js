@@ -1,6 +1,6 @@
-import '/v0.2.0/moss-pet.js';
-import {createPainter} from '/v0.2.0/art/paint.js';
-import {createMotion} from '/v0.2.0/art/motion.js';
+import '/v0.3.0/moss-pet.js';
+import {createPainter} from '/v0.3.0/art/paint.js';
+import {createMotion} from '/v0.3.0/art/motion.js';
 
 const get = selector => document.querySelector(selector);
 const all = selector => Array.from(document.querySelectorAll(selector));
@@ -10,7 +10,6 @@ const strip = get('#pets');
 const roster = get('#roster');
 const companions = ['Ducky','Midnight','Snorlax','Moss','Clover','Inky','Ayush','Pip',
   'Puck','Waffle','Maple','Ember','Boba','Soot','Skipper','Lark','Pipkin','Bramble'];
-const live = new Set(['Ducky','Midnight']);
 const gentle = matchMedia('(prefers-reduced-motion: reduce)');
 const touchscreen = matchMedia('(pointer: coarse)');
 const settings = all('.settings input[type=range]');
@@ -22,41 +21,50 @@ const use = (el, name) => el.querySelector('use').setAttribute('href', '#i-' + n
 let name = 'Ducky', variant = 'original', mode = 'page';
 let asleep = false, paused = false, played = false, copied;
 const openDialog = () => get('dialog[open]');
+const sampleCanvas = portrait();
 
-function portrait(title) {
-  if (!live.has(title)) {
-    const img = new Image();
-    img.alt = '';
-    img.src = '/portraits/' + title.toLowerCase() + '-' + variant + '.webp';
-    img.draggable = false;
-    return img;
-  }
+function portrait() {
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
   canvas.width = canvas.height = 272;
-  createPainter(canvas)(title.toLowerCase(), createMotion().pose, variant);
   return canvas;
 }
 
-function paintPicker() {
+function copyPortrait(source, target) {
+  const context = target.getContext('2d');
+  context.clearRect(0, 0, target.width, target.height);
+  context.drawImage(source, 0, 0);
+}
+
+function makePicker() {
+  get('.portrait').append(sampleCanvas);
   for (const area of [strip, roster]) {
     area.replaceChildren(...companions.map(title => {
       const button = document.createElement('button');
       button.setAttribute('aria-label', title);
       button.dataset.name = title;
       button.title = title;
-      button.append(portrait(title));
+      button.append(portrait());
       if (area === roster) button.append(title);
       button.onclick = () => {
         name = title;
         if (area === roster) get('#gallery').close();
         select();
-        reveal();
       };
       return button;
     }));
-    mark([...area.children], 'name', name);
   }
+  paintPicker();
+}
+
+function paintPicker() {
+  // Draw each companion once per style and reuse its pose in the gallery.
+  const pose = createMotion().pose;
+  companions.forEach((title, i) => {
+    const canvas = strip.children[i].firstElementChild;
+    createPainter(canvas)(title.toLowerCase(), pose, variant);
+    copyPortrait(canvas, roster.children[i].firstElementChild);
+  });
 }
 
 function reveal() {
@@ -80,7 +88,7 @@ function renderCode() {
   const options = settings.map(e => e.id + '="' + e.value + '"').concat(flags).join(' ');
   const tag = '<moss-pet pet="' + name.toLowerCase() + '" variant="' + variant + '" ' + options + '></moss-pet>';
   const html = mode === 'page' ? tag : '<div style="position:relative; height:360px">\n  ' + tag + '\n</div>';
-  get('#snippet').textContent = '<script type="module" src="https://getmoss.pages.dev/v0.2.0/moss-pet.js"></script>\n' + html;
+  get('#snippet').textContent = '<script type="module" src="https://getmoss.pages.dev/v0.3.0/moss-pet.js"></script>\n' + html;
   get('#help').textContent = mode === 'page' ?
     'Follows the pointer across the page. Links and buttons stay clickable.' :
     'Stays inside a 360 px section. Change its height to fit your layout.';
@@ -126,7 +134,7 @@ function select() {
   mark(all('[data-name]'), 'name', name);
   mark(all('[data-variant]'), 'variant', variant);
   for (const el of all('#who,.chosen')) el.textContent = name;
-  get('.portrait').replaceChildren(portrait(name));
+  copyPortrait(strip.children[companions.indexOf(name)].firstElementChild, sampleCanvas);
   pet.setAttribute('pet', name.toLowerCase());
   pet.setAttribute('variant', variant);
   pet.home();
@@ -213,6 +221,7 @@ for (const button of all('[data-act]')) button.onclick = () => {
   } else pet.play(button.dataset.act);
 };
 for (const button of all('[data-variant]')) button.onclick = () => {
+  if (variant === button.dataset.variant) return;
   variant = button.dataset.variant;
   paintPicker();
   select();
@@ -236,8 +245,10 @@ get('#reset').onclick = () => {
   settings.forEach(s => s.value = s.defaultValue);
   toy.checked = true;
   voice.checked = false;
-  variant = 'original';
-  paintPicker();
+  if (variant !== 'original') {
+    variant = 'original';
+    paintPicker();
+  }
   select();
 };
 stage.addEventListener('pointermove', clearHint, {passive:true});
@@ -248,11 +259,10 @@ pet.addEventListener('moss-yarn', e => {
   if (['grab','throw'].includes(e.detail.event)) setNap(false);
 });
 pet.addEventListener('moss-error', () => {
-  if (pet.hasAttribute('asset-base')) pet.removeAttribute('asset-base');
-  else get('#notice').textContent = 'Couldn’t load this pet. Try another one.';
+  get('#notice').textContent = 'Couldn’t load this pet. Try another one.';
 });
 pet.addEventListener('moss-ready', () => get('#notice').textContent = '');
-paintPicker();
+makePicker();
 select();
 sync();
 new ResizeObserver(fit).observe(stage);
