@@ -1,7 +1,6 @@
-import '/v0.5.0/moss-pet.js';
+import {petNames, petLabels, petGroups as groups} from '/v0.5.0/moss-pet.js';
 import {createPainter} from '/v0.5.0/art/paint.js';
 import {createMotion} from '/v0.5.0/art/motion.js';
-import {petNames, petLabels} from '/v0.5.0/art/companions.js';
 
 const get = selector => document.querySelector(selector);
 const all = selector => Array.from(document.querySelectorAll(selector));
@@ -11,13 +10,6 @@ const strip = get('#pets');
 const roster = get('#roster');
 const featured = ['midnight','ducky','snorlax','pip','tiger','moss','axolotl','puck'];
 const companions = [...new Set([...featured.filter(id => petNames.includes(id)), ...petNames])];
-const groups = {
-  cats: ['midnight','snorlax','soot','persian','sphynx','bengal','ragdoll','munchkin','shorthair','bobtail','fold'],
-  dogs: ['pip','spitz','collie','terrier','pug','dachshund','retriever'],
-  birds: ['ducky','ayush','puck','waffle','skipper','lark'],
-  wild: ['tiger','lion','wolf','capybara','maple','ember','boba'],
-  small: ['moss','clover','inky','pipkin','bramble','hermit','frog','axolotl','hamster'],
-};
 const gentle = matchMedia('(prefers-reduced-motion: reduce)');
 const touchscreen = matchMedia('(pointer: coarse)');
 const settings = all('.settings input[type=range]');
