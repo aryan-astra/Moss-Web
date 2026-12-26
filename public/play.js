@@ -1,158 +1,261 @@
-import '/v0.1.0/moss-pet.js';
+import '/v0.2.0/moss-pet.js';
+import {createPainter} from '/v0.2.0/art/paint.js';
+import {createMotion} from '/v0.2.0/art/motion.js';
 
 const get = selector => document.querySelector(selector);
-const list = selector => [...document.querySelectorAll(selector)];
-const slug = name => name.toLowerCase();
+const all = selector => Array.from(document.querySelectorAll(selector));
 const pet = get('moss-pet');
-const rail = get('.pets');
-const art = name => '/portraits/' + slug(name) + '-' + variant + '.webp';
-const companions = ['Snorlax','Moss','Pip','Lark','Inky','Clover','Puck','Waffle',
-  'Maple','Ember','Boba','Soot','Skipper','Ayush','Pipkin','Bramble'];
-const variants = list('[data-variant]');
-const modes = list('[data-mode]');
-const settings = list('.settings input');
+const stage = get('#field');
+const strip = get('#pets');
+const roster = get('#roster');
+const companions = ['Ducky','Midnight','Snorlax','Moss','Clover','Inky','Ayush','Pip',
+  'Puck','Waffle','Maple','Ember','Boba','Soot','Skipper','Lark','Pipkin','Bramble'];
+const live = new Set(['Ducky','Midnight']);
 const gentle = matchMedia('(prefers-reduced-motion: reduce)');
-let name = companions[0], variant = 'anime', mode = 'page';
-let nap = false, copied;
-const mark = (group, active) => group.forEach(button =>
-  button.setAttribute('aria-pressed', String(active === button)));
+const touchscreen = matchMedia('(pointer: coarse)');
+const settings = all('.settings input[type=range]');
+const toy = get('#toy');
+const voice = get('#voice');
+const mark = (items, key, value) => items.forEach(b =>
+  b.setAttribute('aria-pressed', String(b.dataset[key] === value)));
+const use = (el, name) => el.querySelector('use').setAttribute('href', '#i-' + name);
+let name = 'Ducky', variant = 'original', mode = 'page';
+let asleep = false, paused = false, played = false, copied;
+const openDialog = () => get('dialog[open]');
+
+function portrait(title) {
+  if (!live.has(title)) {
+    const img = new Image();
+    img.alt = '';
+    img.src = '/portraits/' + title.toLowerCase() + '-' + variant + '.webp';
+    img.draggable = false;
+    return img;
+  }
+  const canvas = document.createElement('canvas');
+  canvas.setAttribute('aria-hidden', 'true');
+  canvas.width = canvas.height = 272;
+  createPainter(canvas)(title.toLowerCase(), createMotion().pose, variant);
+  return canvas;
+}
+
+function paintPicker() {
+  for (const area of [strip, roster]) {
+    area.replaceChildren(...companions.map(title => {
+      const button = document.createElement('button');
+      button.setAttribute('aria-label', title);
+      button.dataset.name = title;
+      button.title = title;
+      button.append(portrait(title));
+      if (area === roster) button.append(title);
+      button.onclick = () => {
+        name = title;
+        if (area === roster) get('#gallery').close();
+        select();
+        reveal();
+      };
+      return button;
+    }));
+    mark([...area.children], 'name', name);
+  }
+}
+
+function reveal() {
+  const active = strip.children[companions.indexOf(name)];
+  const left = active.offsetLeft - strip.offsetLeft;
+  if (left < strip.scrollLeft - 2 || left > strip.scrollLeft + strip.clientWidth - active.offsetWidth + 2) {
+    strip.scrollTo({left:left - (strip.clientWidth - active.offsetWidth)/2, behavior:'instant'});
+  }
+}
+function page(by) {
+  const max = strip.scrollWidth - strip.clientWidth;
+  const step = strip.children[1].offsetLeft - strip.children[0].offsetLeft;
+  const width = Math.round(strip.clientWidth / step) * step;
+  const goal = by > 0 && strip.scrollLeft >= max - 3 ? 0 :
+    by < 0 && strip.scrollLeft < 3 ? max : strip.scrollLeft + by * width;
+  strip.scrollTo({left:goal,behavior:gentle.matches?'instant':'smooth'});
+}
 
 function renderCode() {
-  const tag = '<moss-pet pet="' + slug(name) + '" variant="' + variant + '"' +
-    (mode === 'local' ? ' mode="local"' : '') + '\n  size="' + get('#size').value +
-    '" speed="' + get('#speed').value + '" hue="' + get('#hue').value + '"></moss-pet>';
-  const body = mode === 'page' ? tag :
-    '<div style="position:relative; height:360px">\n  ' + tag + '\n</div>';
-  get('#snippet').textContent =
-    '<script type="module" src="https://moss-web.pages.dev/v0.1.0/moss-pet.js"></script>\n' + body;
-  get('#help').textContent = mode === 'page'
-    ? 'Follows the pointer anywhere on the page. Links and buttons still work.'
-    : 'Stays inside a 360 px playground. Adjust its height to suit your layout.';
-  get('#copy-code span').textContent = 'Copy code';
+  const flags = [mode === 'local' && 'mode="local"', toy.checked && 'yarn', voice.checked && 'sound'].filter(Boolean);
+  const options = settings.map(e => e.id + '="' + e.value + '"').concat(flags).join(' ');
+  const tag = '<moss-pet pet="' + name.toLowerCase() + '" variant="' + variant + '" ' + options + '></moss-pet>';
+  const html = mode === 'page' ? tag : '<div style="position:relative; height:360px">\n  ' + tag + '\n</div>';
+  get('#snippet').textContent = '<script type="module" src="https://getmoss.pages.dev/v0.2.0/moss-pet.js"></script>\n' + html;
+  get('#help').textContent = mode === 'page' ?
+    'Follows the pointer across the page. Links and buttons stay clickable.' :
+    'Stays inside a 360 px section. Change its height to fit your layout.';
+  copyLabel('Copy code');
+}
+
+function fit() {
+  const h = stage.clientHeight, w = stage.clientWidth;
+  const mobile = w <= 670;
+  const cap = Math.min(w * .285, h * .255, 185);
+  const size = Math.round(Math.min(cap, +get('#size').value * (mobile ? 1.31 : 1.79)));
+  const top = get('.gestures').getBoundingClientRect().bottom - stage.getBoundingClientRect().top;
+  const ideal = get('main').clientHeight * (mobile ? .622 : .64);
+  const home = Math.round(Math.min(h - .67 * size, Math.max(top + size * .68, ideal)));
+  pet.setAttribute('home-y', (home / h).toFixed(4));
+  pet.setAttribute('size',size);
+  const hint = get('#hint');
+  const radius = Math.min(34,Math.max(14,size * .21));
+  const label = parseFloat(getComputedStyle(hint).fontSize);
+  hint.style.top = home + (mobile ? -size * .51 : size * .28 - radius * .25 - label * 1.8) + 'px';
+  hint.style.left = w / 2 + size * (mobile ? 1.2 : .9) + (mobile ? 0 : radius + 4) + 'px';
+  hint.hidden = !toy.checked || gentle.matches || paused || (mobile && w < 380);
+  reveal();
 }
 
 function adjust() {
-  const [size, speed, hue] = settings.map(s => +s.value);
-  const display = [size + ' px', speed.toFixed(1) + '×', hue + '°'];
-  settings.forEach((s, i) => get('output[for="' + s.id + '"]').value = display[i]);
-  // The meadow is a magnified demonstration. Show relative size beside the sliders.
-  scalePreview();
-  pet.setAttribute('speed', speed);
-  pet.setAttribute('hue', hue);
-  const sample = get('#mini img');
+  const [size,speed,hue] = settings.map(e => Number(e.value));
+  const labels = [size+' px',speed.toFixed(1)+'×',hue+'°'];
+  settings.forEach((e,i) => get('output[for='+e.id+']').value = labels[i]);
+  pet.setAttribute('speed',speed);
+  pet.setAttribute('hue',hue);
+  pet.toggleAttribute('yarn',toy.checked);
+  pet.toggleAttribute('sound',voice.checked);
+  const sample = get('.portrait');
   sample.style.filter = 'hue-rotate(' + hue + 'deg)';
-  sample.style.height = (90 + size * .47) + 'px';
+  sample.style.transform = 'scale(' + Math.min(1.18, .52 + size / 190) + ')';
+  iconButton('sound',voice.checked,voice.checked?'volume':'mute',voice.checked?'Turn sound off':'Turn sound on');
+  fit();
   renderCode();
 }
 
-function scalePreview() {
-  const field = get('#field');
-  const maximum = Math.min(203, field.clientWidth / 3.15, field.clientHeight / 2.42);
-  pet.setAttribute('size', Math.round(Math.min(maximum, get('#size').value * 1.94)));
-}
-new ResizeObserver(scalePreview).observe(get('#field'));
-
-function motion(paused) {
-  if (paused) pet.pause(); else pet.resume();
-  const label = (paused ? 'Resume' : 'Pause') + ' motion';
-  const control = get('#motion');
-  control.title = label;
-  control.setAttribute('aria-label', label);
-  control.querySelector('use').setAttribute('href', paused ? '#play' : '#pause');
-}
-
-function sleeping(value) {
-  nap = value;
-  const button = get('[data-act="sleep"]');
-  button.setAttribute('aria-pressed', String(value));
-  button.querySelector('span').textContent = value ? 'Wake' : 'Nap';
-}
-
-function choose() {
-  const index = companions.indexOf(name);
-  mark([...rail.children], rail.children[index]);
-  mark(variants, get('[data-variant="' + variant + '"]'));
-  get('#chosen').textContent = get('#who').textContent = name;
-  get('#mini img').src = art(name);
-  pet.setAttribute('pet', slug(name));
+function select() {
+  mark(all('[data-name]'), 'name', name);
+  mark(all('[data-variant]'), 'variant', variant);
+  for (const el of all('#who,.chosen')) el.textContent = name;
+  get('.portrait').replaceChildren(portrait(name));
+  pet.setAttribute('pet', name.toLowerCase());
   pet.setAttribute('variant', variant);
-  for (const image of rail.querySelectorAll('img')) image.src = art(image.dataset.name);
-  sleeping(false);
-  pet.follow();
-  renderCode();
+  pet.home();
+  setNap(false);
+  resetHint();
+  adjust();
 }
 
-for (const title of companions) {
-  const button = document.createElement('button');
-  const thumb = new Image();
-  thumb.alt = '';
-  thumb.dataset.name = title;
-  thumb.draggable = false;
-  button.append(thumb, title);
-  button.onclick = () => {
-    name = title;
-    choose();
-    if (get('#field').getBoundingClientRect().bottom < 120)
-      get('#playground').scrollIntoView({ block: 'center', behavior: gentle.matches ? 'instant' : 'smooth' });
-  };
-  rail.append(button);
+function setNap(value) {
+  asleep = value;
+  const nap = get('[data-act=sleep]');
+  use(nap, value ? 'sun':'moon');
+  nap.querySelector('span').textContent = value?'Wake':'Nap';
+  nap.setAttribute('aria-pressed',String(value));
+}
+function iconButton(id,on,icon,text) {
+  const button = get('#'+id);
+  button.title = text;
+  button.setAttribute('aria-label',text);
+  button.setAttribute('aria-pressed',String(on));
+  use(button,icon);
+}
+function sync() {
+  pet.toggleAttribute('paused', paused || !!openDialog());
+  iconButton('motion',paused,paused?'play':'pause',paused?'Resume motion':'Pause motion');
+  get('#move').textContent = gentle.matches ? 'Use the buttons to play with' :
+    touchscreen.matches ? 'Tap the grass to lead' : 'Move your cursor to lead';
+  get('#where').textContent = gentle.matches ? '.' : ' around the meadow.';
+  fit();
+}
+function resetHint() {
+  played = false;
+  get('#hint').classList.remove('used');
+}
+function clearHint() {
+  if (played) return;
+  played = true;
+  get('#hint').classList.add('used');
 }
 
-function scroll(by) {
-  const max = rail.scrollWidth - rail.clientWidth;
-  const left = rail.scrollLeft;
-  const step = rail.children[1].offsetLeft - rail.children[0].offsetLeft;
-  const page = step * Math.round(rail.clientWidth / step);
-  const goal = by > 0 && left >= max - 4 ? 0 :
-    by < 0 && left < 4 ? max : left + by * page;
-  rail.scrollTo({ left: goal, behavior: gentle.matches ? 'instant' : 'smooth' });
+function copyLabel(label) {
+  const button = get('#copy-code');
+  button.querySelector('span').textContent = label;
+  use(button, label === 'Copied!' ? 'check' : 'copy');
 }
-
-get('#prev').onclick = () => scroll(-1);
-get('#next').onclick = () => scroll(1);
-get('#motion').onclick = () => motion(!pet.hasAttribute('paused'));
-for (const button of variants) button.onclick = () => { variant = button.dataset.variant; choose(); };
-for (const button of modes) button.onclick = () => {
-  mode = button.dataset.mode;
-  mark(modes, button);
-  renderCode();
+get('#copy-code').onclick = async () => {
+  const snippet = get('#snippet');
+  try {
+    await navigator.clipboard.writeText(snippet.textContent);
+    copyLabel('Copied!');
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents(snippet);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    copyLabel('Select & copy');
+  }
+  clearTimeout(copied);
+  copied = setTimeout(() => copyLabel('Copy code'), 2400);
 };
-for (const button of list('[data-act]')) button.onclick = () => {
-  motion(false);
-  if (button.dataset.act === 'sleep' && nap) {
+
+for (const button of all('[data-open]')) button.onclick = () => {
+  openDialog()?.close();
+  const panel = get('#'+button.dataset.open);
+  panel.showModal();
+  if (panel === get('#gallery')) panel.querySelector('[aria-pressed=true]').focus();
+  sync();
+};
+for (const panel of all('dialog')) {
+  panel.addEventListener('close', sync);
+  for (const button of panel.querySelectorAll('.close,.done')) button.onclick = () => panel.close();
+  panel.onclick = e => {
+    const r = panel.getBoundingClientRect();
+    if (e.target === panel && (e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom)) panel.close();
+  };
+}
+
+for (const button of all('[data-act]')) button.onclick = () => {
+  if (paused) { paused = false; sync(); }
+  if (button.dataset.act === 'sleep' && asleep) {
+    setNap(false);
     pet.follow();
-    sleeping(false);
   } else pet.play(button.dataset.act);
 };
-pet.addEventListener('moss-action', event => sleeping(event.detail.action === 'sleep'));
+for (const button of all('[data-variant]')) button.onclick = () => {
+  variant = button.dataset.variant;
+  paintPicker();
+  select();
+};
+for (const button of all('[data-mode]')) button.onclick = () => {
+  mode = button.dataset.mode;
+  mark(all('[data-mode]'), 'mode', mode);
+  renderCode();
+};
+get('#prev').onclick = () => page(-1);
+get('#next').onclick = () => page(1);
+get('#home').onclick = () => { pet.home(); setNap(false); resetHint(); };
+get('#sound').onclick = () => {
+  voice.checked = !voice.checked;
+  adjust();
+  if (voice.checked && !paused) pet.play('wave');
+};
+get('#motion').onclick = () => { paused = !paused; sync(); };
+for (const input of all('.settings input')) input.oninput = adjust;
+get('#reset').onclick = () => {
+  settings.forEach(s => s.value = s.defaultValue);
+  toy.checked = true;
+  voice.checked = false;
+  variant = 'original';
+  paintPicker();
+  select();
+};
+stage.addEventListener('pointermove', clearHint, {passive:true});
+stage.addEventListener('pointerdown', clearHint, {passive:true});
+pet.addEventListener('moss-action', e => setNap(e.detail.action === 'sleep'));
+pet.addEventListener('moss-yarn', e => {
+  clearHint();
+  if (['grab','throw'].includes(e.detail.event)) setNap(false);
+});
 pet.addEventListener('moss-error', () => {
-  // Keep the normal component sheet as a fallback on a weak connection.
   if (pet.hasAttribute('asset-base')) pet.removeAttribute('asset-base');
   else get('#notice').textContent = 'Couldn’t load this pet. Try another one.';
 });
 pet.addEventListener('moss-ready', () => get('#notice').textContent = '');
-
-for (const control of settings) control.oninput = adjust;
-get('#reset').onclick = () => {
-  settings.forEach(input => input.value = input.defaultValue);
-  adjust();
-};
-get('#copy-code').onclick = async () => {
-  const code = get('#snippet');
-  const status = get('#copy-code span');
-  try {
-    await navigator.clipboard.writeText(code.textContent);
-    status.textContent = 'Copied!';
-  } catch {
-    const range = document.createRange();
-    range.selectNodeContents(code);
-    const selection = window.getSelection();
-    selection.removeAllRanges();
-    selection.addRange(range);
-    status.textContent = 'Select & copy';
-  }
-  clearTimeout(copied);
-  copied = setTimeout(() => status.textContent = 'Copy code', 2400);
-};
-choose();
-adjust();
+paintPicker();
+select();
+sync();
+new ResizeObserver(fit).observe(stage);
+document.fonts.ready.then(fit);
+gentle.addEventListener('change',sync);
+touchscreen.addEventListener('change',sync);
