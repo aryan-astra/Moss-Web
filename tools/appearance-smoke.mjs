@@ -33,7 +33,7 @@ try {
   await visit('');
   assert.equal(await page.getAttribute('.github','href'), 'https://github.com/aryan-astra/Moss');
   assert.equal(await page.getAttribute('.donate','href'), 'https://buymeacoffee.com/ryanlovescaffeine');
-  assert.match(await page.getAttribute('.android','href'), /Moss\/releases\/latest\/download\/Moss-Android\.apk$/);
+  assert.match(await page.getAttribute('.android','href'), /Moss\/releases\/download\/v[\d.]+\/Moss-Android\.apk$/);
   assert.match(await page.getAttribute('.windows','href'), /Moss\/releases\/download\/v[\d.]+\/Moss-[\d.]+-windows-x64-Setup\.exe$/);
   await page.click('.customize');
   const natural = await snapshot('.portrait canvas');

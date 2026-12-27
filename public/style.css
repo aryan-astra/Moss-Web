@@ -32,14 +32,35 @@ nav,.utilities,.gestures,.dock,.tabs,.end,.link{display:flex;align-items:center;
 .pill,.round{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:40px;min-height:46px;padding:0 20px;white-space:nowrap;font-size:16px;letter-spacing:-.35px}
 .round{padding:0;min-height:0;width:45px;height:45px;flex:none}
 .primary{background:var(--ink);border-color:var(--ink);color:#fff;box-shadow:0 3px 0 #051827,0 5px 10px #22374233}
-.github,.windows,.android{background:#fffef5f5}
-.windows svg{width:17px}
+.platforms{
+  display:flex;align-items:center;background:var(--paper);box-shadow:var(--lift);border-radius:40px;
+  border:1px solid var(--border);padding:3px
+}
+.platforms a,.platforms button{
+  position:relative;display:flex;align-items:center;justify-content:center;min-height:38px;
+  border-radius:40px;gap:6px;padding:0 14px;letter-spacing:-.3px;white-space:nowrap
+}
+.platforms a:after{position:absolute;right:0;content:"";height:17px;width:1px;background:#18344e26}
+.platforms :focus-visible{outline-offset:-1px}
+.platforms .windows svg{width:16px}
+.platforms .macos svg{width:18px}
+.platforms button{font-size:14px;color:#275e43;background:#dff4ce;margin-left:4px;gap:4px;padding:0 11px}
+.platforms button b{font-variant-numeric:tabular-nums}
+.platforms .chevron{width:17px;stroke-width:2.5}
+.platforms .get-icon,.platforms button span{display:none}
+.platforms a:is(:focus-visible,:hover){background:#ddf1ff}
+.platforms button:is(:focus-visible,:hover){background:#c9efaa}
+.preview{display:inline-block;font:750 11px/1.5 DM,sans-serif;letter-spacing:.03px;border-radius:10px;background:#ffdf88;color:#624009;padding:0 7px}
+.platforms .preview{position:absolute;top:calc(100% - 7px);left:50%;transform:translateX(-50%);box-shadow:0 1px 2px #482c2140}
+.github{background:#fffef5f5}
 .github svg{width:20px}
 .github .star{display:flex;gap:4px;align-items:center;border-left:1px solid #18344e33;padding-left:9px;font-size:14px}
-.star svg{width:17px}
+.star svg{width:17px;transition:transform .35s}
+#stars{font-variant-numeric:tabular-nums}
+#stars:empty{display:none}
 .donate{position:relative;background:#ffeced}
 .donate svg{width:23px;height:23px;stroke-width:1.6}
-.donate svg,.star svg{transition:transform .35s}
+.donate svg{transition:transform .35s}
 .donate::before,.donate::after{content:"✦";position:absolute;top:8px;opacity:0;color:#fff5b0;text-shadow:0 1px 3px #85442d99;transition:.35s;pointer-events:none}
 .donate::before{left:8%}
 .donate::after{right:9%}
@@ -131,6 +152,22 @@ dialog[open]{animation:show .2s both}
 @keyframes show{from{opacity:0;transform:scale(.96) translateY(8px)}}
 h2{font-size:32px;letter-spacing:-.7px;margin:0 30px 20px 0}
 .close{position:absolute;right:17px;top:15px}
+#downloads{width:min(496px,94vw)}
+#download-title{display:flex;align-items:center;gap:12px}
+#download-title span{font:700 15px/1.6 DM,sans-serif;color:var(--green);background:#def2ce;border-radius:30px;padding:2px 11px;letter-spacing:0}
+.packages{display:grid;gap:7px}
+.packages a{display:flex;align-items:center;gap:13px;background:#edf4e6;border-radius:17px;padding:12px 16px;line-height:1.3}
+.packages a:is(:hover,:focus-visible){background:#dbf2ca}
+.packages a>svg:first-child{width:25px;height:25px}
+.packages span{flex:1;font-size:17px}
+.packages small{display:block;font-weight:550;font-size:13px;color:#47615a;margin-top:3px}
+.packages .preview{vertical-align:2px}
+.packages b{font-size:14px;color:var(--green)}
+.packages a>svg:last-child{color:var(--green);width:19px}
+#downloads p{font-size:14px;color:#425569;margin-top:12px}
+#downloads p a{text-decoration:underline;text-underline-offset:2px}
+#downloads .end{font-size:14px;margin-top:8px;flex-wrap:wrap;gap:0 10px}
+#downloads .end a:last-child{color:var(--green)}
 #gallery{width:min(878px,94vw);height:min(760px,92svh);padding-bottom:20px}
 #gallery[open]{display:flex;flex-direction:column}
 .gallery-head,.search,.groups{display:flex;align-items:center}
@@ -208,17 +245,41 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#192f43;color:#e9f9d9
 #embed .end{margin:15px 0}
 .docs{color:#335876;font-weight:600;font-size:14px}
 @media(max-width:1160px){#pets{--count:7}main{--space:25px}footer{gap:8px}}
-@media(max-width:1020px){
-  nav{gap:7px}
-  nav .pill{padding:0 13px;gap:6px}
+@media(max-width:1440px){
+  nav{gap:9px}
+  nav .pill{padding:0 14px;gap:6px}
+  .platforms a{padding:0 11px}
 }
-@media(max-width:920px){
-  .windows span,.android span{display:none}
-  .windows,.android{width:44px}
+@media(max-width:1380px){
+  nav .primary span span{display:none}
 }
-@media(max-width:740px){
+@media(max-width:1290px){
   .github>span:first-of-type{display:none}
   .github .star{padding:0;border:none}
+}
+@media(max-width:1210px){
+  .platforms a{font-size:15px;padding:0 9px}
+  nav .pill{padding:0 11px}
+  .brand{font-size:36px}
+  .brand img{width:42px;height:42px}
+}
+@media(min-width:1009px) and (max-width:1110px){
+  nav .donate{width:46px;padding:0}
+  nav .donate span{display:none}
+}
+@media(max-width:1008px){
+  .platforms{padding:0}
+  .platforms a{display:none}
+  .platforms button{background:transparent;color:var(--ink);margin:0;min-height:44px;gap:7px;padding:0 14px;font-size:16px}
+  .platforms button span,.platforms .get-icon{display:block}
+  .platforms button b{font-size:13px;color:var(--green);padding-left:8px;border-left:1px solid #18344e33}
+}
+@media(max-width:850px){
+  .platforms button b{display:none}
+}
+@media(max-width:740px){
+  nav .donate span{display:none}
+  nav .donate{width:46px;padding:0}
 }
 @media(max-width:1050px){#pets{--count:7;--cell:52px}.customize{font-size:0;gap:0;width:46px;padding:0}.utilities{gap:5px}.utilities .round{width:37px;height:37px}}
 @media(max-width:880px){#pets{--count:6}#roster{grid-template-columns:repeat(5,minmax(0,1fr))}}
@@ -239,11 +300,18 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#192f43;color:#e9f9d9
   header{top:max(16px,env(safe-area-inset-top))}
   nav,.utilities{gap:7px}
   .pill,.utilities .round{font-size:14px;gap:6px;min-height:40px}
-  .donate span{display:none}
-  nav a.pill{width:40px;padding:0}
-  .github{position:relative}
-  .github .star{position:absolute;font-size:0;bottom:1px;right:-1px;gap:0;padding:0;border:none}
-  .star svg{width:15px;height:15px;filter:drop-shadow(0 1px 1px white)}
+  .platforms button{min-height:38px;padding:0 10px;font-size:14px;gap:5px}
+  .platforms .chevron{display:none}
+  .platforms .get-icon{width:17px}
+  nav .donate{width:40px}
+  .github{gap:5px}
+  .github .star{font-size:13px;gap:3px}
+  .star svg{width:16px;height:16px}
+  #download-title{margin-bottom:15px}
+  .packages a{padding:11px 12px;gap:10px}
+  .packages span{font-size:16px}
+  .packages small{font-size:12px}
+  .packages b{font-size:13px}
   .brand{font-size:31px;gap:5px;-webkit-text-stroke:4px white}
   .brand img{width:38px;height:38px}
   .intro{top:clamp(84px,13svh,16%)}
@@ -311,7 +379,6 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#192f43;color:#e9f9d9
   nav{gap:5px}
   .brand{font-size:27px}
   .brand img{width:32px;height:32px}
-  nav a.pill{min-height:34px;width:34px}
   .pill.primary{padding:0 11px}
   .gestures{gap:4px}
   .gestures .pill{font-size:12px}
@@ -410,8 +477,6 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#192f43;color:#e9f9d9
   .intro{top:68px}
 }
 @media(max-width:359px){
-  nav .primary span{display:none}
-  nav .pill.primary{min-height:35px;width:36px}
   footer{gap:6px}
   .utilities .round,.customize{width:35px;min-height:35px}
   #all{font-size:13px;padding:0 10px}
@@ -419,19 +484,43 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#192f43;color:#e9f9d9
   .search{margin-top:12px}
   #roster button{font-size:12px}
 }
-@media(min-width:360px) and (max-width:470px){
-  nav{gap:5px}
-  nav .pill.primary{padding:0 9px}
-  nav .primary svg{display:none}
-  nav a.pill{width:36px;min-height:36px}
+@media(max-width:575px){
+  nav{gap:6px}
+  nav .primary>span{display:none}
+  nav .pill.primary{padding:0;width:40px}
+  .packages a>svg:last-child{display:none}
 }
-@media(min-width:360px) and (max-width:410px){
+@media(max-width:440px){
   header{left:10px;right:10px}
   .brand{font-size:27px}
   .brand img{width:32px;height:32px}
-  nav .pill.primary{font-size:13px;padding:0 7px;min-height:36px}
-  nav{gap:4px}
-  nav a.pill{width:34px}
+  .platforms button{padding:0 9px}
+  nav .github{padding:0 9px}
+}
+@media(max-width:405px){
+  .platforms .get-icon{display:none}
+  .platforms .chevron{display:block;width:14px}
+  nav{gap:5px}
+  .platforms button{gap:2px;font-size:13px;padding:0 7px}
+  nav .github{padding:0 7px;gap:3px}
+  .github>svg{width:17px}
+  .star svg{width:14px}
+}
+@media(max-width:374px){
+  .brand{font-size:0;gap:0}
+  .brand img{width:37px;height:37px}
+  #downloads{padding:21px 13px}
+  .packages a{padding:10px;gap:8px}
+  .packages span{font-size:15px}
+  #downloads .end{font-size:12px}
+}
+@media(max-width:470px){
+  nav .github.wide>svg{display:none}
+}
+@media(max-height:500px){
+  .platforms a,.platforms button{min-height:32px}
+  .platforms button{min-height:34px}
+  .platforms .preview{display:none}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{transition:none!important;animation:none!important}

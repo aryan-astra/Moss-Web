@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#89cfff">
   <title>Moss — A pet for your cursor</title>
-  <meta name="description" content="Play with Midnight the black cat and 39 more animated pets. Pick a companion and copy the HTML to add one to your website.">
+  <meta name="description" content="Play with 40 animated pets. Get Moss for Windows, macOS, Linux or Android, or add a companion to your website with HTML or npm.">
   <link rel="canonical" href="https://getmoss.pages.dev/">
   <meta property="og:title" content="Moss — A pet for your cursor">
   <meta property="og:description" content="Meet 40 little friends. Give one a pat, toss the yarn and take a pet home to your website.">
@@ -24,6 +24,15 @@
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
   <symbol id="i-win" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2 3h9v8H2zm11 0h9v8h-9zM2 13h9v8H2zm11 0h9v8h-9z"/></symbol>
+  <symbol id="i-mac" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M16.8 1.1c0 2.5-2 5-4.6 5 .1-2.6 2.2-4.8 4.6-5ZM20.9 8.3c-1.9 1.2-2.7 2.8-2.6 4.6.1 2.2 1.5 3.7 3.2 4.4-.5 1.5-1.5 3.2-2.6 4.4-.9 1-1.6 1.4-2.6 1.3-1.4-.1-2.1-1-3.9-1-1.7 0-2.8 1-4 1-2.7 0-6-6.1-6-10.5 0-3.7 2.3-6.4 5.6-6.4 1.8 0 3.1 1.1 4.3 1.1 1.3 0 2.8-1.2 4.6-1.2 1.4 0 3 .6 4 2.3Z"/></symbol>
+  <symbol id="i-linux" viewBox="0 0 24 24">
+    <path fill="currentColor" stroke-width="1.5" d="M6.6 8c0-4.3 1.8-6.5 5.4-6.5S17.4 4 17.4 8c0 2.4 4.1 5.5 4.1 9.1C21.5 20 17 22 12 22s-9.5-2-9.5-4.9C2.5 13.5 6.6 10.4 6.6 8Z"/>
+    <g fill="#fff" stroke="none"><ellipse cx="12" cy="15.5" rx="6" ry="6"/><ellipse cx="9.8" cy="7.5" rx="2" ry="2.8"/><ellipse cx="14.2" cy="7.5" rx="2" ry="2.8"/></g>
+    <path stroke-width="1.6" d="M10.3 7v1m3.4-1v1"/>
+    <path fill="#ffc24f" stroke-width="1.2" d="M8.6 10q3.4-3 6.8 0L12 12.5ZM2 21l1.5-4c2-1.6 6.7 2.5 6.2 4.6-.4 1.7-5.5 1.2-7.7-.6Zm20 0-1.5-4c-2-1.6-6.7 2.5-6.2 4.6.4 1.7 5.5 1.2 7.7-.6Z"/>
+  </symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M3 15v4q0 2 2 2h14q2 0 2-2v-4"/></symbol>
   <symbol id="i-android" viewBox="0 0 24 24"><path d="m5 4 2.5 4M19 4l-2.5 4"/><path fill="#8fd881" d="M1.5 18a10.5 10.5 0 0 1 21 0Z"/><g fill="currentColor" stroke="none"><circle cx="7.5" cy="13" r="1.35"/><circle cx="16.5" cy="13" r="1.35"/></g></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path fill="#ffd360" d="m12 1 3.4 7 7.6 1-5.5 5.5 1.3 7.6L12 18.5l-6.8 3.6 1.3-7.6L1 9l7.6-1Z"/></symbol>
   <symbol id="i-blossom" viewBox="0 0 24 24"><path fill="#ffaec0" d="M8 7C6 0 18 0 16 7c6-4 10 6 3 7 6 5-3 12-7 5-4 7-13 0-7-5-7-1-3-11 3-7Z"/><circle fill="#ffda66" cx="12" cy="12" r="3.7"/></symbol>
@@ -58,16 +67,24 @@
   <header>
     <a class="brand" href="/" aria-label="Moss home"><img src="/logo.png" alt="" width="50" height="50">Moss</a>
     <nav aria-label="Get Moss">
-      <a class="pill windows" title="Download Moss for Windows (x64)" aria-label="Download Moss for Windows (x64)" href="https://github.com/aryan-astra/Moss/releases/download/v2.7.1/Moss-2.7.1-windows-x64-Setup.exe"><svg aria-hidden="true"><use href="#i-win"/></svg><span>Windows</span></a>
-      <a class="pill android" title="Download Moss for Android (APK)" aria-label="Download Moss for Android (APK)" href="https://github.com/aryan-astra/Moss/releases/latest/download/Moss-Android.apk"><svg aria-hidden="true"><use href="#i-android"/></svg><span>Android</span></a>
+      <div class="platforms">
+        <a class="windows" data-file="windows" title="Download Moss for Windows x64" href="https://github.com/aryan-astra/Moss/releases/download/v2.7.1/Moss-2.7.1-windows-x64-Setup.exe"><svg aria-hidden="true"><use href="#i-win"/></svg>Windows</a>
+        <a class="macos" data-file="macos" title="Download the universal ZIP for macOS 14+. Apple hasn’t notarized this build." href="https://github.com/aryan-astra/Moss/releases/download/v2.7.1/Moss-2.7.1-macos-universal.zip"><svg aria-hidden="true"><use href="#i-mac"/></svg>macOS<small class="preview">Preview</small></a>
+        <a class="linux" data-file="linux" title="Download the Linux x64 .deb for Debian or Ubuntu. Open more downloads for the portable archive." href="https://github.com/aryan-astra/Moss/releases/download/v2.7.1/Moss-2.7.1-linux-x64.deb"><svg aria-hidden="true"><use href="#i-linux"/></svg>Linux<small class="preview">Preview</small></a>
+        <a class="android" data-file="android" title="Download Moss for Android (APK)" href="https://github.com/aryan-astra/Moss/releases/download/v2.7.1/Moss-Android.apk"><svg aria-hidden="true"><use href="#i-android"/></svg>Android</a>
+        <button data-open="downloads" aria-haspopup="dialog" aria-label="Get Moss for Windows, macOS, Linux or Android" title="All downloads, portable Linux and checksums">
+          <svg class="get-icon" aria-hidden="true"><use href="#i-download"/></svg><span>Get Moss</span>
+          <b data-release>v2.7.1</b><svg class="chevron" aria-hidden="true"><use href="#i-down"/></svg>
+        </button>
+      </div>
       <a class="pill github" href="https://github.com/aryan-astra/Moss" title="Star Moss on GitHub" aria-label="Star Moss on GitHub" target="_blank" rel="noopener noreferrer">
         <svg aria-hidden="true"><use href="#i-github"/></svg><span>GitHub</span>
-        <span class="star"><svg aria-hidden="true"><use href="#i-star"/></svg>Star</span>
+        <span class="star"><svg aria-hidden="true"><use href="#i-star"/></svg><span id="stars"></span></span>
       </a>
       <a class="pill donate" href="https://buymeacoffee.com/ryanlovescaffeine" title="Donate on Buy Me a Coffee" aria-label="Donate on Buy Me a Coffee" target="_blank" rel="noopener noreferrer">
         <svg aria-hidden="true"><use href="#i-blossom"/></svg><span>Donate</span>
       </a>
-      <button class="pill primary" data-open="embed" aria-label="Add to site"><svg aria-hidden="true"><use href="#i-code"/></svg><span>Add to site</span></button>
+      <button class="pill primary" data-open="embed" aria-label="Add to your website" title="Add Moss to your website"><svg aria-hidden="true"><use href="#i-code"/></svg><span>Add to <span>your web</span>site</span></button>
     </nav>
   </header>
 
@@ -119,6 +136,44 @@
   </footer>
   <noscript>Enable JavaScript to play with Moss.</noscript>
 </main>
+
+<dialog id="downloads" aria-labelledby="download-title">
+  <button class="close round" aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+  <h2 id="download-title">Get Moss <span data-release>v2.7.1</span></h2>
+  <div class="packages">
+    <a data-file="windows" href="https://github.com/aryan-astra/Moss/releases/download/v2.7.1/Moss-2.7.1-windows-x64-Setup.exe">
+      <svg aria-hidden="true"><use href="#i-win"/></svg>
+      <span>Windows<small>x64 · Installer with automatic updates</small></span>
+      <b>.exe</b><svg aria-hidden="true"><use href="#i-download"/></svg>
+    </a>
+    <a data-file="macos" href="https://github.com/aryan-astra/Moss/releases/download/v2.7.1/Moss-2.7.1-macos-universal.zip">
+      <svg aria-hidden="true"><use href="#i-mac"/></svg>
+      <span>macOS <em class="preview">Preview</em><small>macOS 14+ · Apple silicon and Intel</small></span>
+      <b>.zip</b><svg aria-hidden="true"><use href="#i-download"/></svg>
+    </a>
+    <a data-file="linux" href="https://github.com/aryan-astra/Moss/releases/download/v2.7.1/Moss-2.7.1-linux-x64.deb">
+      <svg aria-hidden="true"><use href="#i-linux"/></svg>
+      <span>Linux <em class="preview">Preview</em><small>x86-64 · Debian and Ubuntu</small></span>
+      <b>.deb</b><svg aria-hidden="true"><use href="#i-download"/></svg>
+    </a>
+    <a data-file="portable" href="https://github.com/aryan-astra/Moss/releases/download/v2.7.1/Moss-2.7.1-linux-x64.tar.gz">
+      <svg aria-hidden="true"><use href="#i-linux"/></svg>
+      <span>Linux portable <em class="preview">Preview</em><small>x86-64 · Requires glibc</small></span>
+      <b>.tar.gz</b><svg aria-hidden="true"><use href="#i-download"/></svg>
+    </a>
+    <a data-file="android" href="https://github.com/aryan-astra/Moss/releases/download/v2.7.1/Moss-Android.apk">
+      <svg aria-hidden="true"><use href="#i-android"/></svg>
+      <span>Android<small>Android 8 or later</small></span>
+      <b>.apk</b><svg aria-hidden="true"><use href="#i-download"/></svg>
+    </a>
+  </div>
+  <p>The Mac app uses an ad-hoc signature. Gatekeeper may block it. <a href="https://github.com/aryan-astra/Moss/blob/main/macos/README.md#first-launch">Mac guide</a></p>
+  <p>On Linux, the desktop overlay needs composited X11. <a href="https://github.com/aryan-astra/Moss/blob/main/linux/README.md#install">Linux guide</a></p>
+  <div class="end">
+    <a class="link" data-file="notes" href="https://github.com/aryan-astra/Moss/releases/tag/v2.7.1"><svg aria-hidden="true"><use href="#i-github"/></svg>Release notes</a>
+    <a class="link" data-file="checksums" href="https://github.com/aryan-astra/Moss/releases/download/v2.7.1/SHA256SUMS">SHA-256 checksums</a>
+  </div>
+</dialog>
 
 <dialog id="tricks" aria-labelledby="learn">
   <button class="close round" aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button>

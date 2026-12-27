@@ -62,7 +62,8 @@ test('the npm command, self-hosted archive and native downloads are discoverable
   assert.match(javascript, /import 'getmoss'/);
   const tar = readFileSync(join('dist', prefix, 'getmoss-' + version + '.tgz'));
   assert.equal(tar.readUInt16BE(0), 0x1f8b);
-  for (const link of ['Moss-Android.apk', 'windows-x64-Setup.exe','buymeacoffee.com/ryanlovescaffeine'])
+  for (const link of ['Moss-Android.apk', 'windows-x64-Setup.exe', 'macos-universal.zip',
+    'linux-x64.deb', 'linux-x64.tar.gz', 'SHA256SUMS', 'buymeacoffee.com/ryanlovescaffeine'])
     assert.ok(html.includes(link));
 });
 
