@@ -2,6 +2,7 @@ import {petNames, petLabels, petGroups as groups, normalizeLook} from '/v0.5.0/m
 import {createPainter} from '/v0.5.0/art/paint.js';
 import {createMotion} from '/v0.5.0/art/motion.js';
 import {createStudio} from './motion.js';
+import {watchUpdates} from './updates.js';
 
 const get = selector => document.querySelector(selector);
 const all = selector => Array.from(document.querySelectorAll(selector));
@@ -49,7 +50,7 @@ let name = companions.includes(requested) ? requested : companions[0];
 let variant = (shared ? params.get('variant') : saved?.variant) === 'anime' ? 'anime' : 'original';
 let mode = 'page';
 let install = 'hosted';
-const moduleURL = 'https://getmoss.pages.dev/v0.5.0/moss-pet.js';
+let moduleURL = 'https://getmoss.pages.dev/v0.5.0/moss-pet.js';
 get('#module-url').textContent = moduleURL;
 get('#npm-command').textContent = get('#quick-command').textContent;
 for (const label of all('[data-npm-version]')) label.textContent = moduleURL.split('/')[3];
@@ -565,3 +566,20 @@ document.fonts.ready.then(fit);
 gentle.addEventListener('change',sync);
 touchscreen.addEventListener('change',sync);
 document.addEventListener('visibilitychange',sync);
+
+watchUpdates(async version => {
+  // Only offer a new hosted snippet once its versioned module is actually
+  // deployed. Installed npm packages and desktop apps have separate versions.
+  const url = 'https://getmoss.pages.dev/v' + version + '/moss-pet.js';
+  if (url === moduleURL) return;
+  try {
+    const response = await fetch(url, {
+      method:'HEAD', credentials:'omit', redirect:'error', referrerPolicy:'no-referrer',
+      signal:AbortSignal.timeout(3500),
+    });
+    if (!response.ok || !response.headers.get('content-type')?.includes('javascript')) return;
+    moduleURL = url;
+    get('#module-url').textContent = url;
+    renderCode();
+  } catch { /* The deployed embed is always available as a fallback. */ }
+});
