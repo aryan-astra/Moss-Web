@@ -55,7 +55,7 @@ wrangler pages deploy dist --project-name=getmoss --branch=preview
 wrangler pages deploy dist --project-name=moss-web --branch=preview
 ```
 
-Check `/api/moss` for `stars`, `release` and `npm`. The function caches public data for up to four minutes and needs no secrets. A local static server uses the public GitHub and npm APIs directly. Published sites can also request individual missing fields this way. Keep `_routes.json` scoped to this endpoint so embeds, art and audio remain static.
+Check `/api/moss` for `stars`, `release` and `npm`. The function caches fresh public data for up to four minutes and needs no secrets. The edge and the current browser tab can keep the last complete response for up to a day. If a refresh fails, the star tooltip marks the saved count as last checked. A local static server uses the public GitHub and npm APIs directly. Published sites can also request individual missing fields this way. Keep `_routes.json` scoped to this endpoint so embeds, art and audio remain static.
 
 Keep `_headers` and all versioned directories intact. The build packs a [direct install archive](https://getmoss.pages.dev/v0.5.0/getmoss-0.5.0.tgz) from the same dependency. When shipping a new embed, keep the previous dependency under a versioned alias, update the hosted import, refresh the lockfile and test an embed from another origin.
 

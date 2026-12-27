@@ -1,9 +1,10 @@
 import {isCount, isVersion, readMetadata, releaseLinks} from './release.js';
 
-function showStars(count) {
+function showStars(count, previous = false) {
   const link = document.querySelector('.github');
   const full = count.toLocaleString('en-US');
-  const label = 'Star Moss on GitHub · ' + full + (count === 1 ? ' star' : ' stars');
+  const label = 'Star Moss on GitHub · ' + full + (count === 1 ? ' star' : ' stars') +
+    (previous ? ' (last checked)' : '');
   link.title = label;
   link.setAttribute('aria-label', label);
   link.classList.toggle('wide', count >= 100);
@@ -33,8 +34,24 @@ function showRelease(release) {
   }
 }
 
+const storageKey = 'moss.publicMetadata';
+
+function restore(info) {
+  const age = Date.now() - info?.checked;
+  if (!Number.isFinite(age) || age < 0 || age > 86400000) return;
+  if (isCount(info.stars)) showStars(info.stars, true);
+  if (info.release) showRelease(info.release);
+  if (isVersion(info.npm)) showPackage(info.npm);
+}
+
+function showPackage(version) {
+  for (const label of document.querySelectorAll('[data-npm-version]')) {
+    label.textContent = 'v' + version;
+  }
+}
+
 async function metadata() {
-  let data = {};
+  const data = {};
   // The local static server has no Pages Functions. Published sites share
   // cached requests, falling back to public data only for absent fields.
   if (location.protocol === 'https:') {
@@ -44,6 +61,7 @@ async function metadata() {
       });
       if (response.ok) {
         const info = await response.json();
+        if (info?.previous && !document.querySelector('#stars').textContent) restore(info.previous);
         if (isCount(info?.stars)) data.stars = info.stars;
         if (releaseLinks(info?.release).notes) data.release = info.release;
         if (isVersion(info?.npm)) data.npm = info.npm;
@@ -54,6 +72,7 @@ async function metadata() {
 }
 
 export function watchUpdates(onPackage) {
+  try { restore(JSON.parse(sessionStorage.getItem(storageKey))); } catch { /* Storage is optional. */ }
   let next = 0;
   let pending;
   // A fast click on first paint should use the release we are fetching.
@@ -76,9 +95,7 @@ export function watchUpdates(onPackage) {
     if (isCount(info.stars)) showStars(info.stars);
     if (info.release) showRelease(info.release);
     if (info.npm) {
-      for (const label of document.querySelectorAll('[data-npm-version]')) {
-        label.textContent = 'v' + info.npm;
-      }
+      showPackage(info.npm);
       // Firefox and WebKit can cancel a pending module check when a file
       // download navigates. Verify a changed embed before replaying the click.
       await onPackage(info.npm);
@@ -89,7 +106,11 @@ export function watchUpdates(onPackage) {
       if (pending.getClientRects().length && !document.hidden) pending.click();
       pending = null;
     }
-    if (!isCount(info.stars) || !info.release || !info.npm) next = Date.now() + 60000;
+    if (isCount(info.stars) && info.release && info.npm) {
+      try {
+        sessionStorage.setItem(storageKey, JSON.stringify({...info, checked:Date.now()}));
+      } catch { /* Storage is optional. */ }
+    } else next = Date.now() + 60000;
   }
   refresh();
   document.addEventListener('visibilitychange', refresh);

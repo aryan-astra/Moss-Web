@@ -82,8 +82,16 @@ test('Pages caches public results by site and never forwards visitor headers or 
   assert.equal(first.headers.get('x-content-type-options'), 'nosniff');
   assert.deepEqual(await first.json(), {stars:0, release:publicRelease(release), npm:'0.6.0'});
   assert.equal((await second.json()).stars, 0);
-  assert.equal(entries.size, 1);
+  assert.equal(entries.size, 2);
   assert.ok(entries.has('https://getmoss.pages.dev/api/moss'));
   assert.equal(urls.length, 3);
   assert.ok(urls.every(url => !url.includes('?')));
+  entries.delete('https://getmoss.pages.dev/api/moss');
+  globalThis.fetch.mock.mockImplementation(async () => Response.json({}, {status:403}));
+  const interrupted = await get('?pet=tiger');
+  const fallback = await interrupted.json();
+  assert.equal(fallback.stars, undefined);
+  assert.equal(fallback.previous.stars, 0);
+  assert.equal(fallback.previous.release.version, '12.3.4');
+  assert.match(interrupted.headers.get('cache-control'), /max-age=20/);
 });

@@ -130,6 +130,9 @@ async function check(engine) {
     offline = true;
     await page.reload();
     await page.waitForSelector('#pets canvas');
+    await count('3,275');
+    assert.match(await page.getAttribute('.github','aria-label'), /last checked/);
+    assert.match(await page.getAttribute('.windows','href'), /v12\.3\.5\/Moss-12\.3\.5-/);
     assert.match(await page.getAttribute('.macos','href'), /macos-universal\.zip$/);
     assert.match(await page.getAttribute('.linux','href'), /linux-x64\.deb$/);
     await trigger.click();
