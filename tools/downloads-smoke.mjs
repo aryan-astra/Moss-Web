@@ -28,7 +28,17 @@ async function check(engine) {
     const headers = {'Access-Control-Allow-Origin':'*'};
     let stars = 0, version = '12.3.4', keys = Object.keys(files), npm = '0.6.0';
     let offline = false;
-    const respond = (route, json) => offline ? route.abort() : route.fulfill({json, headers});
+    let publish;
+    const firstLookup = new Promise(resolve => { publish = resolve; });
+    const respond = async (route, json) => {
+      if (offline) return route.abort();
+      await firstLookup;
+      return route.fulfill({json, headers});
+    };
+    await page.route(home + '**', route => route.fulfill({
+      headers:{'Content-Disposition':'attachment; filename="Moss.zip"'},
+      contentType:'application/octet-stream', body:'mock download',
+    }));
     await page.route('**/api/moss', route => respond(route, {stars,release:{version,files:keys},npm}));
     await page.route('https://api.github.com/repos/aryan-astra/Moss', route =>
       respond(route, {stargazers_count:stars}));
@@ -44,6 +54,12 @@ async function check(engine) {
     const count = value => page.waitForFunction(text =>
       document.querySelector('#stars').textContent === text, value);
     await page.goto(site.href);
+    const clicked = page.waitForRequest(r => r.url().startsWith(home));
+    await page.click('.macos');
+    assert.equal(await page.getAttribute('.macos','aria-busy'), 'true');
+    publish();
+    assert.equal((await clicked).url(), home + 'v12.3.4/' + files.macos);
+    assert.equal(await page.getAttribute('.macos','aria-busy'), null);
     await page.evaluate(() => document.fonts.ready);
     await count('0');
     assert.match(await page.getAttribute('.github','aria-label'), /0 stars$/);

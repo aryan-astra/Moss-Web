@@ -55,6 +55,20 @@ async function metadata() {
 
 export function watchUpdates(onPackage) {
   let next = 0;
+  let pending;
+  // A fast click on first paint should use the release we are fetching.
+  // Keep normal link behavior for new tabs, context menus and modified clicks.
+  function earlyClick(event) {
+    const link = event.target.closest('a[data-file]');
+    if (!link || event.defaultPrevented || event.button || event.metaKey ||
+        event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    pending?.removeAttribute('aria-busy');
+    pending = link;
+    link.setAttribute('aria-busy','true');
+  }
+  document.addEventListener('click', earlyClick);
+
   async function refresh() {
     if (document.hidden || Date.now() < next) return;
     next = Date.now() + 240000;
@@ -65,7 +79,15 @@ export function watchUpdates(onPackage) {
       for (const label of document.querySelectorAll('[data-npm-version]')) {
         label.textContent = 'v' + info.npm;
       }
-      onPackage(info.npm);
+      // Firefox and WebKit can cancel a pending module check when a file
+      // download navigates. Verify a changed embed before replaying the click.
+      await onPackage(info.npm);
+    }
+    document.removeEventListener('click', earlyClick);
+    if (pending) {
+      pending.removeAttribute('aria-busy');
+      if (pending.getClientRects().length && !document.hidden) pending.click();
+      pending = null;
     }
     if (!isCount(info.stars) || !info.release || !info.npm) next = Date.now() + 60000;
   }
