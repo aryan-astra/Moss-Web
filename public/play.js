@@ -51,7 +51,8 @@ let mode = 'page';
 let install = 'hosted';
 const moduleURL = 'https://getmoss.pages.dev/v0.5.0/moss-pet.js';
 get('#module-url').textContent = moduleURL;
-get('#npm-command').textContent = 'npm install getmoss';
+get('#npm-command').textContent = get('#quick-command').textContent;
+for (const label of all('[data-npm-version]')) label.textContent = moduleURL.split('/')[3];
 get('#npm-import').textContent = "import 'getmoss';";
 let paused = false, busyTimer;
 const openDialog = () => get('dialog[open]');
@@ -287,7 +288,7 @@ function renderCode() {
 function fit() {
   const h = stage.clientHeight, w = stage.clientWidth;
   const mobile = w <= 670;
-  const top = get('.gestures').getBoundingClientRect().bottom - stage.getBoundingClientRect().top;
+  const top = get('.intro').getBoundingClientRect().bottom - stage.getBoundingClientRect().top;
   // Magnify the default 80px embed for play, keeping space above for jumps
   // and headroom at the upper end of the slider on narrow screens.
   const requestedSize = Number(get('#size').value);
@@ -434,6 +435,7 @@ copyButton('#copy-code', get('#snippet'));
 copyButton('#share-look', get('#look-link'));
 copyButton('#copy-url', get('#module-url'));
 copyButton('#copy-install', get('#npm-command'));
+copyButton('#quick-copy', get('#quick-command'));
 copyButton('#copy-import', get('#npm-import'));
 
 const viewer = get('#motion');

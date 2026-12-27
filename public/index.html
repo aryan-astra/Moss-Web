@@ -87,6 +87,19 @@
         <button class="pill" data-act="sleep"><svg aria-hidden="true"><use href="#i-moon"/></svg><span>Nap</span></button>
         <button class="pill" data-open="tricks" title="More tricks and gestures"><svg aria-hidden="true"><use href="#i-spark"/></svg><span>Tricks</span></button>
       </div>
+      <div class="quick-install">
+        <a href="https://www.npmjs.com/package/getmoss" target="_blank" rel="noopener noreferrer" aria-label="getmoss on npm" title="View getmoss on npm">
+          <svg viewBox="0 0 36 14" aria-hidden="true">
+            <path fill="#dc403c" d="M0 0h36v12H18v2h-8v-2H0z"/>
+            <path fill="#fff" fill-rule="evenodd" d="M2 2h8v8H7V4H5v6H2zm10 0h8v8h-5v2h-3zm3 2v4h2V4zm7-2h12v8h-3V4h-2v6h-2V4h-2v6h-3z"/>
+          </svg>
+          <span data-npm-version></span>
+        </a>
+        <code id="quick-command">npm install getmoss</code>
+        <button id="quick-copy" title="Copy npm install command" aria-label="Copy npm install command">
+          <svg aria-hidden="true"><use href="#i-copy"/></svg><span aria-live="polite"></span>
+        </button>
+      </div>
     </section>
   </div>
   <p id="notice" role="status"></p>
@@ -247,7 +260,7 @@
     </div>
   </div>
   <div id="npm-guide" hidden>
-    <p>Install <a class="docs" href="https://www.npmjs.com/package/getmoss">getmoss from npm</a> in your project.</p>
+    <p>Install <a class="docs" href="https://www.npmjs.com/package/getmoss">getmoss <span data-npm-version></span> from npm</a> in your project.</p>
     <div class="command">
       <code id="npm-command"></code>
       <button id="copy-install" class="link" aria-label="Copy npm install command"><svg aria-hidden="true"><use href="#i-copy"/></svg><span aria-live="polite">Copy</span></button>

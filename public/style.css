@@ -60,6 +60,32 @@ h1{position:relative;color:#193652;paint-order:stroke fill;-webkit-text-stroke:.
 .gestures{position:relative;margin-top:clamp(16px,3vh,36px);gap:10px}
 .gestures .pill{min-height:44px;padding:0 16px;pointer-events:auto}
 .gestures svg{stroke-width:1.85}
+.quick-install{
+  pointer-events:auto;display:flex;align-items:center;gap:12px;position:relative;z-index:2;
+  margin-top:clamp(14px,2.4vh,28px);padding:0 0 0 15px;background:#172e42;color:var(--paper);
+  border-radius:14px;box-shadow:0 3px 0 #071c2e,0 5px 13px #14374d26
+}
+.quick-install a{min-height:42px;display:flex;align-items:center;gap:7px;font-size:13px;font-variant-numeric:tabular-nums}
+.quick-install a:hover{text-decoration:underline}
+.quick-install a svg{width:39px;stroke:none}
+.quick-install code{font:500 14px/1.4 Consolas,monospace;border-left:1px solid #ffffff50;padding-left:12px;user-select:all}
+#quick-copy{display:grid;place-items:center;height:42px;width:42px;border-radius:0 14px 14px 0;margin-left:-9px;color:#c6f4c3}
+#quick-copy:hover{background:#ffffff1c}
+#quick-copy svg{width:18px}
+#quick-copy span:empty{display:none}
+#quick-copy span{position:absolute;top:calc(100% + 6px);right:0;background:var(--paper);box-shadow:var(--lift);border-radius:20px;color:var(--green);font-size:13px;padding:4px 12px}
+.quick-install :focus-visible{outline-color:#fff;outline-offset:-3px}
+@media(max-width:415px){
+  .quick-install{padding-left:10px;gap:8px}
+  .quick-install a{font-size:12px;gap:5px}
+  .quick-install a svg{width:32px}
+  .quick-install code{font-size:13px;padding-left:8px}
+  #quick-copy{margin-left:-6px}
+}
+@media(max-height:690px){
+  .quick-install{margin-top:10px}
+  .quick-install a,#quick-copy{min-height:34px;height:34px}
+}
 #field{position:absolute;z-index:1;inset:0 0 var(--footer)}
 #field moss-pet{z-index:1}
 #hint{position:absolute;pointer-events:none;white-space:nowrap;font:700 clamp(23px,2vw,35px)/1 Caveat,cursive;transform:rotate(-8deg);color:#1c432d;text-shadow:0 1px 2px #ffffdd,0 0 5px #fffbd1;paint-order:stroke fill;-webkit-text-stroke:3px #fffde3;display:flex;align-items:center;transition:opacity .25s}

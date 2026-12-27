@@ -57,7 +57,8 @@ test('all five hosted versions include their runtime files and CORS headers', ()
 });
 
 test('the npm command, self-hosted archive and native downloads are discoverable', () => {
-  assert.match(javascript, /npm install getmoss/);
+  assert.match(html, /<code id="quick-command">npm install getmoss<\/code>/);
+  assert.ok(html.includes('https://www.npmjs.com/package/getmoss'));
   assert.match(javascript, /import 'getmoss'/);
   const tar = readFileSync(join('dist', prefix, 'getmoss-' + version + '.tgz'));
   assert.equal(tar.readUInt16BE(0), 0x1f8b);
