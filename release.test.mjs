@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {isCount, publicRelease, readMetadata, releaseLinks} from './public/release.js';
+import {onRequestGet} from './functions/api/moss.js';
 
 const checked = name => ({name, size:42, state:'uploaded', browser_download_url:'https://example.org/'});
 const release = {
@@ -50,4 +51,39 @@ test('unavailable endpoints are independent and zero is a real star count', asyn
   assert.deepEqual(urls, ['https://api.github.com/repos/aryan-astra/Moss/releases/latest']);
   assert.equal(second.release.version, '12.3.4');
   assert.deepEqual(await readMetadata({}, async () => Response.json({}, {status:403})), {});
+});
+
+test('Pages caches public results by site and never forwards visitor headers or query strings', async t => {
+  const urls = [];
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    urls.push(url);
+    assert.deepEqual(Object.keys(options.headers), ['User-Agent']);
+    if (url.endsWith('/releases/latest')) return Response.json(release);
+    if (url.includes('npmjs.org')) return Response.json({name:'getmoss', version:'0.6.0'});
+    return Response.json({stargazers_count:0});
+  });
+  const old = globalThis.caches;
+  const entries = new Map();
+  globalThis.caches = {default:{
+    match:async key => entries.get(key.url)?.clone(),
+    put:async (key, value) => entries.set(key.url, value),
+  }};
+  t.after(() => {
+    if (old === undefined) delete globalThis.caches;
+    else globalThis.caches = old;
+  });
+  const get = path => onRequestGet({
+    request:new Request('https://getmoss.pages.dev/api/moss' + path, {headers:{'X-Visitor':'local'}}),
+    waitUntil:promise => promise,
+  });
+  const first = await get('?pet=midnight');
+  const second = await get('?pet=ducky');
+  assert.match(first.headers.get('cache-control'), /s-maxage=240/);
+  assert.equal(first.headers.get('x-content-type-options'), 'nosniff');
+  assert.deepEqual(await first.json(), {stars:0, release:publicRelease(release), npm:'0.6.0'});
+  assert.equal((await second.json()).stars, 0);
+  assert.equal(entries.size, 1);
+  assert.ok(entries.has('https://getmoss.pages.dev/api/moss'));
+  assert.equal(urls.length, 3);
+  assert.ok(urls.every(url => !url.includes('?')));
 });
